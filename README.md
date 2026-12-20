@@ -3,13 +3,13 @@
 **Official Blueprint:** `Version 1.0` · Effective November 2026 ([Official Exam Guide PDF](./official-guides/Claude_Certified_Developer-Professional_Exam_Guide.pdf))  
 **Default Stack:** Python 3.12+ (`anthropic>=2.14.0`, `claude-agent-sdk`, `mcp>=2.0.0`, `ragas>=0.4.0`, `langgraph`, `temporalio`, OpenTelemetry, stdlib `unittest`)
 
-This standalone repository prepares you to operate Claude-powered applications, tool-using agents, and coding-agent fleets in production at scale for the **Claude Certified Developer – Professional (`CCDV-P`)** credential.
+This standalone repository prepares you to operate Claude-powered applications, tool-using agents, and coding-agent fleets in production at scale for the **Claude Certified Developer – Professional (`CCDV-P`)** credential. It pairs plain-language domain study guides with 20 production scenarios, 8 cross-domain deep dives, 10 artifact diagnostics, 8 Jupyter practice notebooks, runnable Python 3.12+ `unittest` checks, refreshers, a 32-item question bank, six 35-item sprints, and a full-length 70-item / 120-minute simulation (`312` total practice items).
 
 ---
 
 ## Quick Start
 
-1. **Map your gaps:** Start with [Exam-Blueprint.md](./Exam-Blueprint.md) and [Coverage-Matrix.md](./Coverage-Matrix.md).
+1. **Follow the step-by-step study plan:** Open [LEARNING-ACTION-PLAN.md](./LEARNING-ACTION-PLAN.md) for the 14-day standard track or 4-day sprint.
 2. **Run the verification suites (Python 3.12+, stdlib `unittest`):**
    ```powershell
    # Diagnostics unit tests
@@ -18,7 +18,7 @@ This standalone repository prepares you to operate Claude-powered applications, 
    # Repo structure & link validator
    python scripts/validate_repo.py
    ```
-3. **Drill by domain weight:** Start with `D2` (20%), `D1` (17%), `D3` (12%), `D5` (12%), and `D7` (11%), then work through the scenarios, artifact diagnostics, question bank, and six 35-item timed mock exams.
+3. **Practice hands-on in Jupyter:** See [Notebooks/README.md](./Notebooks/README.md) for the 8 domain-aligned notebooks (`D1`–`D8`) with both **Offline Simulation Mode** (`$0` spend) and **Live API Mode** (via `.env`).
 
 ---
 
@@ -43,8 +43,6 @@ Whereas Foundations focuses on building and integrating single-app workflows, **
 
 ## 2. Readiness Map & Study Workflow
 
-Follow the four-stage readiness loop below: map your core gaps first, drill the eight domain guides in weight order, practice with the production scenarios and artifact diagnostics, and validate your readiness with the timed mock exams and runnable Python diagnostics.
-
 ```mermaid
 ---
 config:
@@ -55,21 +53,21 @@ config:
 ---
 flowchart TD
     B["Exam Blueprint &\nCoverage Matrix"] --> D1["Domain Guides (D1-D8)"]
-    D1 --> S["20 Production Scenarios\n& 10 Diagnostics"]
-    S --> P["cert_diagnostics.py\n(12 unittest checks)"]
-    P --> Q["32-Item Question Bank &\n6x 35-Item Mock Exams"]
-    Q -->|"Score < 80% or\nweak domain"| E["Error Notebook &\nPre-Exam Refresher"]
-    E --> D1
+    D1 --> S["20 Production Scenarios,\n8 Deep Dives & 10 Cases"]
+    S --> P["cert_diagnostics.py &\nD1-D8 Notebooks"]
+    P --> Q["32-Item Question Bank &\nError Notebook"]
+    Q --> M["Mock Exams 1-7 &\nRefreshers"]
 ```
 
 ---
 
-## 3. Complete Study Suite Index
+## 3. Complete Suite Navigation
 
-### Core Reference & Tracking
-- [Exam Blueprint](./Exam-Blueprint.md) — All 8 domains, exact weights, and all 25 verified named skills from `v1.0`.
-- [Coverage Matrix](./Coverage-Matrix.md) — Maps every `CCDV-P` skill to domain guides, scenarios, diagnostics, questions, and mocks.
-- [Error Notebook](./Error-Notebook.md) — Mistake-tracking template plus 8 pre-populated high-yield Professional exam traps.
+### Blueprint, Mapping & Tracking
+- [LEARNING-ACTION-PLAN.md](./LEARNING-ACTION-PLAN.md) — Course content review plus exact file-by-file 14-day and 4-day study sequences.
+- [Exam-Blueprint.md](./Exam-Blueprint.md) — All 8 domains, exact weights, and all 25 verified named skills from `v1.0`.
+- [Coverage-Matrix.md](./Coverage-Matrix.md) — Maps every `CCDV-P` skill to domain guides, scenarios, diagnostics, questions, and mocks.
+- [Error-Notebook.md](./Error-Notebook.md) — Mistake-tracking template plus 8 pre-populated high-yield Professional exam traps.
 
 ### Domain Study Guides (8 Guides — 100% Weight)
 1. [D1 — Advanced Agent Architecture and Orchestration (`17%`)](./Domain-Study-Guides/D1-Advanced-Agent-Architecture.md)
@@ -81,16 +79,29 @@ flowchart TD
 7. [D7 — Runtime Guardrails and Production Security (`11%`)](./Domain-Study-Guides/D7-Runtime-Guardrails-Security.md)
 8. [D8 — Agent Fleet Operations for Software Delivery (`10%`)](./Domain-Study-Guides/D8-Agent-Fleet-Operations.md)
 
-### Practice, Diagnostics & Rapid Revision
-- [Production Scenario Bank (`20` Scenarios)](./Scenario-Bank/Scenarios.md) — Multi-constraint production-ops scenarios across Domains 1–8.
-- [Artifact Diagnostics (`10` Cases)](./Artifact-Diagnostics/Diagnostics.md) — Realistic OpenTelemetry (`OTel`), retry, judge-calibration, guardrail, and git-worktree failure investigations.
-- [Quick-Reference Cheat Sheet](./Cheat-Sheets/Quick-Reference.md) — Printable retry/stop-reason, judge-calibration, Zero Data Retention (`ZDR`), and worktree merge tables.
-- [Pre-Exam Refresher](./Refreshers/Pre-Exam-Refresher.md) — 15–30 minute final review and weak-area flashcards.
+### Practice, Cross-Domain Deep-Dives, Diagnostics & Timed Simulation
+- [Production Scenario Bank (`20` Scenarios)](./Scenario-Bank/Scenarios.md) — Multi-constraint production-ops case studies (`S01`–`S20`) with 4-option distractor breakdowns and follow-up twisters, plus **8 Cross-Domain Deep-Dive Learning Guides**:
+  1. [Multi-Agent Orchestration, Durable Execution & Context Policies](./Scenario-Bank/Multi-Agent-Durable-Execution-Deep-Dive.md) (`D1.1`–`D1.4`)
+  2. [Production Reliability, Cloud Parity, Throughput & Remote MCP](./Scenario-Bank/Reliability-Cloud-Parity-MCP-Deep-Dive.md) (`D2.1`–`D2.3`)
+  3. [Retrieval & Knowledge Grounding at Scale (RAG vs. Agentic Search)](./Scenario-Bank/Retrieval-Grounding-Scale-Deep-Dive.md) (`D2.4`, `D4.1`, `D5.1`)
+  4. [Observability, Zero Data Retention (`ZDR`), SLOs & Incident Loops](./Scenario-Bank/Observability-ZDR-SLO-Deep-Dive.md) (`D3.1`–`D3.3`, `D4.1`–`D4.2`)
+  5. [Evaluation Systems, LLM-as-Judge Calibration & Online Quality](./Scenario-Bank/Eval-Judge-Calibration-Deep-Dive.md) (`D5.1`–`D5.3`)
+  6. [Cost Architecture, Prompt Caching & Latency Engineering at Scale](./Scenario-Bank/Cost-Latency-Caching-Deep-Dive.md) (`D6.1`–`D6.2`, `D1.4`, `D2.2`)
+  7. [Runtime Guardrails, Exfiltration Triad & Enterprise Identity](./Scenario-Bank/Guardrails-Exfiltration-Identity-Deep-Dive.md) (`D7.1`–`D7.3`)
+  8. [Coding-Agent Fleet Operations, Worktrees & Org Governance](./Scenario-Bank/Agent-Fleet-Worktree-Governance-Deep-Dive.md) (`D8.1`–`D8.4`)
+- [Artifact Diagnostics (`10` Cases)](./Artifact-Diagnostics/Diagnostics.md) — OpenTelemetry (`OTel`), retry, judge-calibration, guardrail, and git-worktree failure investigations (`AD01`–`AD10`).
+- [Quick-Reference Cheat Sheet](./Cheat-Sheets/Quick-Reference.md) — Printable API, retry, caching, OTel/`ZDR`, evaluation, security, and fleet-ops reference sheet.
+- [Exam Distractors & Look-Alikes](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) — Canonical look-alike pairs, incompatible-parameter / HTTP error matrix, and red-flag elimination rules.
+- [Complete Exam Refresher](./Refreshers/CCDV-P-Complete-Exam-Refresher.md) — Full study refresher with pacing, decision flows, and 50/50 tie-breakers ([Printable HTML](./Refreshers/CCDV-P-Pre-Exam-Refresher-Printable.html)).
+- [Pre-Exam Refresher](./Refreshers/Pre-Exam-Refresher.md) — 15–30 minute exam-day rapid drill and weak-area flashcards.
 - [Question Bank (`32` Items)](./Question-Bank/Questions.md) — Weighted scenario-driven items with full A/B/C/D rationales.
-- **Mock Exams (`6` Full 35-Item Timed Simulations):** [Mock Exam 1](./Mock-Exams/Mock-Exam-1.md) · [Mock Exam 2](./Mock-Exams/Mock-Exam-2.md) · [Mock Exam 3](./Mock-Exams/Mock-Exam-3.md) · [Mock Exam 4](./Mock-Exams/Mock-Exam-4.md) · [Mock Exam 5](./Mock-Exams/Mock-Exam-5.md) · [Mock Exam 6](./Mock-Exams/Mock-Exam-6.md) — Each 60-minute weighted simulation includes `score_mock_exam()` scoring and full A/B/C/D rationales.
+- **Mock Exams (`6` 35-Item Timed Sprints + `1` Full-Length 70-Item Simulation):**
+  - [Mock Exam 1](./Mock-Exams/Mock-Exam-1.md) · [Mock Exam 2](./Mock-Exams/Mock-Exam-2.md) · [Mock Exam 3](./Mock-Exams/Mock-Exam-3.md) · [Mock Exam 4](./Mock-Exams/Mock-Exam-4.md) · [Mock Exam 5](./Mock-Exams/Mock-Exam-5.md) · [Mock Exam 6](./Mock-Exams/Mock-Exam-6.md)
+  - [Mock Exam 7 — Full-Length (70 Items / 120 Min)](./Mock-Exams/Mock-Exam-7-Full-Length.md)
 
-### Runnable Python Diagnostics (`unittest`)
-- [cert_diagnostics.py](./cert_diagnostics.py) and [tests/test_cert_diagnostics.py](./tests/test_cert_diagnostics.py) — Python 3.12+ standard-library diagnostics covering stop-condition classification, Cohen's kappa and position-bias auditing, exfiltration triad guardrails, OTel duplicate-span detection, and worktree merge gates.
+### Runnable Python 3.12+ Diagnostics & Practice Notebooks (`unittest`)
+- [Notebooks/README.md](./Notebooks/README.md) — 8 domain-aligned Jupyter practice notebooks (`D1`–`D8`) with Offline Simulation Mode (`$0` spend) and Live API Mode (`.env`).
+- [cert_diagnostics.py](./cert_diagnostics.py) and [tests/test_cert_diagnostics.py](./tests/test_cert_diagnostics.py) — 12 offline `unittest` cases covering stop conditions, Cohen's kappa, position-bias auditing, exfiltration-triad guardrails, OTel duplicate spans, and git-worktree merge gates.
 
 ---
 
@@ -99,6 +110,7 @@ flowchart TD
 ```text
 claude_cert_developer_professional_prep/
 ├── README.md
+├── LEARNING-ACTION-PLAN.md
 ├── Exam-Blueprint.md
 ├── Coverage-Matrix.md
 ├── Error-Notebook.md
@@ -111,12 +123,13 @@ claude_cert_developer_professional_prep/
 ├── AGENTS.md / GEMINI.md / CLAUDE.md
 ├── SESSION-HANDOFF.md / WORKLOG.md
 ├── Domain-Study-Guides/      # D1–D8 study guides (100% blueprint weight)
-├── Scenario-Bank/            # 20 multi-constraint production scenarios
+├── Scenario-Bank/            # 20 scenarios + 8 cross-domain deep dives
 ├── Artifact-Diagnostics/     # 10 OTel, retry, judge, guardrail & worktree cases
-├── Cheat-Sheets/             # Printable Quick-Reference cheat sheet
-├── Refreshers/               # 15–30 minute Pre-Exam Refresher
+├── Cheat-Sheets/             # Quick reference + distractors & look-alikes
+├── Refreshers/               # Complete refresher + printable HTML + rapid drill
 ├── Question-Bank/            # 32 weighted items with full A/B/C/D rationales
-├── Mock-Exams/               # 6x 35-item timed mock exams
+├── Mock-Exams/               # 6x 35-item sprints + 1x 70-item full-length sim
+├── Notebooks/                # D1–D8 Jupyter practice notebooks (.env.example)
 └── tests/                    # unittest suite for cert_diagnostics.py
 ```
 
