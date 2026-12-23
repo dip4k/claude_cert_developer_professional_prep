@@ -1,0 +1,1349 @@
+(function () {
+  "use strict";
+
+  const DATA = window.CCDVF_EXAMS_DATA;
+  const WIKI = window.CCDVF_WIKI_DATA;
+  const STORAGE_SESSION_KEY = "ccdvf_active_session_v1";
+  const STORAGE_HISTORY_KEY = "ccdvf_attempt_history_v1";
+  const STORAGE_THEME_KEY = "ccdvf_theme_v1";
+  const STORAGE_SIDEBAR_KEY = "ccdvf_sidebar_collapsed_v1";
+
+  const state = {
+    workspace: "wiki", // "wiki" | "sim"
+    currentWikiPath: "README.md",
+    mode: "exam", // "exam" | "practice"
+    exam: null,
+    currentIndex: 0,
+    answers: {},
+    flagged: {},
+    checked: {},
+    secondsLeft: 0,
+    secondsElapsed: 0,
+    timerId: null,
+  };
+
+  const els = {
+    navWikiBtn: document.getElementById("navWikiBtn"),
+    navSimBtn: document.getElementById("navSimBtn"),
+    sidebarToggleBtn: document.getElementById("sidebarToggleBtn"),
+    backToTopBtn: document.getElementById("backToTopBtn"),
+    wikiShell: document.getElementById("wikiShell"),
+    wikiSidebar: document.getElementById("wikiSidebar"),
+    wikiSearchInput: document.getElementById("wikiSearchInput"),
+    wikiSearchResults: document.getElementById("wikiSearchResults"),
+    wikiNavTree: document.getElementById("wikiNavTree"),
+    wikiBreadcrumb: document.getElementById("wikiBreadcrumb"),
+    wikiDomainPracticeBtn: document.getElementById("wikiDomainPracticeBtn"),
+    wikiBody: document.getElementById("wikiBody"),
+    wikiPager: document.getElementById("wikiPager"),
+    wikiTocList: document.getElementById("wikiTocList"),
+    simShell: document.getElementById("simShell"),
+    homeView: document.getElementById("homeView"),
+    runnerView: document.getElementById("runnerView"),
+    resultsView: document.getElementById("resultsView"),
+    themeToggleBtn: document.getElementById("themeToggleBtn"),
+    examGrid: document.getElementById("examGrid"),
+    domainSelect: document.getElementById("domainSelect"),
+    startDomainDrillBtn: document.getElementById("startDomainDrillBtn"),
+    resumeBanner: document.getElementById("resumeBanner"),
+    resumeSummary: document.getElementById("resumeSummary"),
+    resumeBtn: document.getElementById("resumeBtn"),
+    discardResumeBtn: document.getElementById("discardResumeBtn"),
+    historySection: document.getElementById("historySection"),
+    historyList: document.getElementById("historyList"),
+    clearHistoryBtn: document.getElementById("clearHistoryBtn"),
+    exitExamBtn: document.getElementById("exitExamBtn"),
+    runnerTitle: document.getElementById("runnerTitle"),
+    runnerModeBadge: document.getElementById("runnerModeBadge"),
+    timerBox: document.getElementById("timerBox"),
+    timerDisplay: document.getElementById("timerDisplay"),
+    submitExamBtn: document.getElementById("submitExamBtn"),
+    qNumberBadge: document.getElementById("qNumberBadge"),
+    qIdBadge: document.getElementById("qIdBadge"),
+    qDomainBadge: document.getElementById("qDomainBadge"),
+    qMultiBadge: document.getElementById("qMultiBadge"),
+    flagBtn: document.getElementById("flagBtn"),
+    qPrompt: document.getElementById("qPrompt"),
+    qOptions: document.getElementById("qOptions"),
+    practiceCheckRow: document.getElementById("practiceCheckRow"),
+    checkAnswerBtn: document.getElementById("checkAnswerBtn"),
+    rationalePanel: document.getElementById("rationalePanel"),
+    prevBtn: document.getElementById("prevBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+    answeredCountLabel: document.getElementById("answeredCountLabel"),
+    questionGrid: document.getElementById("questionGrid"),
+    resultsTitle: document.getElementById("resultsTitle"),
+    resultsSubtitle: document.getElementById("resultsSubtitle"),
+    retakeBtn: document.getElementById("retakeBtn"),
+    resultsHomeBtn: document.getElementById("resultsHomeBtn"),
+    scaledScoreVal: document.getElementById("scaledScoreVal"),
+    passBadge: document.getElementById("passBadge"),
+    rawScoreVal: document.getElementById("rawScoreVal"),
+    percentVal: document.getElementById("percentVal"),
+    timeUsedVal: document.getElementById("timeUsedVal"),
+    flaggedSummaryVal: document.getElementById("flaggedSummaryVal"),
+    domainBars: document.getElementById("domainBars"),
+    reviewList: document.getElementById("reviewList"),
+  };
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function slugify(text) {
+    return String(text)
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-");
+  }
+
+  function resolveRepoPath(basePath, target) {
+    const clean = target.split("#")[0];
+    if (!clean) return basePath;
+    const baseParts = basePath.split("/").slice(0, -1);
+    const relParts = clean.split("/");
+    for (const part of relParts) {
+      if (!part || part === ".") continue;
+      if (part === "..") baseParts.pop();
+      else baseParts.push(part);
+    }
+    return baseParts.join("/");
+  }
+
+  function renderInline(raw, basePath) {
+    let s = escapeHtml(raw);
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+      if (href.startsWith("http://") || href.startsWith("https://")) {
+        return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${label}</a>`;
+      }
+      if (href.startsWith("#")) {
+        return `<a href="${escapeHtml(href)}">${label}</a>`;
+      }
+      const resolved = resolveRepoPath(basePath, href);
+      if (WIKI && WIKI.pages[resolved]) {
+        return `<a href="#wiki/${encodeURIComponent(resolved)}" data-wiki-path="${escapeHtml(resolved)}">${label}</a>`;
+      }
+      if (resolved.startsWith("Mock-Exams/") || resolved === "Question-Bank/Questions.md") {
+        return `<a href="#simulator" data-sim-source="${escapeHtml(resolved)}">${label}</a>`;
+      }
+      return `<span class="muted" title="${escapeHtml(resolved)}">${label}</span>`;
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    return s;
+  }
+
+  function renderMarkdown(mdText, basePath, tocOut) {
+    const lines = String(mdText || "").replace(/\r\n/g, "\n").split("\n");
+    const html = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (trimmed.startsWith("```")) {
+        const lang = trimmed.slice(3).trim().toLowerCase();
+        const codeLines = [];
+        i += 1;
+        while (i < lines.length && !lines[i].trim().startsWith("```")) {
+          codeLines.push(lines[i]);
+          i += 1;
+        }
+        i += 1;
+        const codeStr = codeLines.join("\n").replace(/^\n+|\n+$/g, "");
+        if (lang === "mermaid") {
+          html.push(`<div class="mermaid-wrap"><div class="mermaid">${escapeHtml(codeStr)}</div></div>`);
+        } else {
+          const langLabel = lang || "text";
+          const langCls = lang ? ` class="language-${escapeHtml(lang)}"` : "";
+          html.push(`
+            <div class="code-block-wrap">
+              <div class="code-block-header">
+                <span>${escapeHtml(langLabel)}</span>
+                <button class="copy-code-btn" type="button">Copy</button>
+              </div>
+              <pre><code${langCls}>${highlightCode(codeStr)}</code></pre>
+            </div>
+          `);
+        }
+        continue;
+      }
+
+      if (!trimmed) {
+        i += 1;
+        continue;
+      }
+
+      if (/^---+$/.test(trimmed)) {
+        html.push("<hr />");
+        i += 1;
+        continue;
+      }
+
+      if (/^<details(?:\s[^>]*)?>$/i.test(trimmed)) {
+        const innerLines = [];
+        let summaryText = "Show Details";
+        i += 1;
+        while (i < lines.length && !/^<\/details>$/i.test(lines[i].trim())) {
+          const cur = lines[i].trim();
+          const sumMatch = cur.match(/^<summary>(.*?)<\/summary>$/i);
+          if (sumMatch) {
+            summaryText = sumMatch[1];
+          } else {
+            innerLines.push(lines[i]);
+          }
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        html.push(
+          `<details class="md-details"><summary>${renderInline(summaryText, basePath)}</summary><div class="md-details-body">${renderMarkdown(innerLines.join("\n"), basePath, null)}</div></details>`
+        );
+        continue;
+      }
+
+      const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+      if (hMatch) {
+        const level = hMatch[1].length;
+        const rawHeading = hMatch[2].trim();
+        const id = slugify(rawHeading);
+        if (tocOut && (level === 2 || level === 3)) {
+          tocOut.push({ level, id, text: rawHeading.replace(/`/g, "") });
+        }
+        html.push(`<h${level} id="${escapeHtml(id)}">${renderInline(rawHeading, basePath)}</h${level}>`);
+        i += 1;
+        continue;
+      }
+
+      if (trimmed.startsWith("|") && i + 1 < lines.length && /^\|?[\s:-]+\|/.test(lines[i + 1].trim())) {
+        const parseRow = (r) =>
+          r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+        const headers = parseRow(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim().startsWith("|")) {
+          rows.push(parseRow(lines[i]));
+          i += 1;
+        }
+        const thead = `<thead><tr>${headers.map((h) => `<th>${renderInline(h, basePath)}</th>`).join("")}</tr></thead>`;
+        const tbody = `<tbody>${rows
+          .map((r) => `<tr>${r.map((c) => `<td>${renderInline(c, basePath)}</td>`).join("")}</tr>`)
+          .join("")}</tbody>`;
+        html.push(`<table>${thead}${tbody}</table>`);
+        continue;
+      }
+
+      if (trimmed.startsWith(">")) {
+        const bqLines = [];
+        while (i < lines.length && lines[i].trim().startsWith(">")) {
+          bqLines.push(lines[i].trim().replace(/^>\s?/, ""));
+          i += 1;
+        }
+        let cls = "";
+        if (bqLines[0]) {
+          const alertMatch = bqLines[0].match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/i);
+          if (alertMatch) {
+            cls = ` class="alert-${alertMatch[1].toLowerCase()}"`;
+            bqLines[0] = `**${alertMatch[1].toUpperCase()}:** ${alertMatch[2]}`;
+          }
+        }
+        html.push(`<blockquote${cls}>${renderMarkdown(bqLines.join("\n"), basePath, null)}</blockquote>`);
+        continue;
+      }
+
+      if (/^[-*]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
+        const ordered = /^\d+\.\s+/.test(trimmed);
+        const tag = ordered ? "ol" : "ul";
+        const items = [];
+        while (
+          i < lines.length &&
+          (ordered ? /^\d+\.\s+/.test(lines[i].trim()) : /^[-*]\s+/.test(lines[i].trim()))
+        ) {
+          const itemText = lines[i].trim().replace(ordered ? /^\d+\.\s+/ : /^[-*]\s+/, "");
+          items.push(`<li>${renderInline(itemText, basePath)}</li>`);
+          i += 1;
+        }
+        html.push(`<${tag}>${items.join("")}</${tag}>`);
+        continue;
+      }
+
+      const para = [];
+      while (
+        i < lines.length &&
+        lines[i].trim() &&
+        !lines[i].trim().startsWith("```") &&
+        !lines[i].trim().startsWith("#") &&
+        !lines[i].trim().startsWith(">") &&
+        !lines[i].trim().startsWith("|") &&
+        !/^---+$/.test(lines[i].trim()) &&
+        !/^[-*]\s+/.test(lines[i].trim()) &&
+        !/^\d+\.\s+/.test(lines[i].trim())
+      ) {
+        para.push(lines[i].trim());
+        i += 1;
+      }
+      html.push(`<p>${renderInline(para.join(" "), basePath)}</p>`);
+    }
+
+    return html.join("\n");
+  }
+
+  function highlightCode(rawCode) {
+    const src = String(rawCode || "");
+    const kwSet = new Set([
+      "def", "class", "import", "from", "as", "return", "if", "elif", "else",
+      "for", "while", "in", "not", "and", "or", "is", "try", "except", "finally",
+      "with", "async", "await", "yield", "raise", "pass", "break", "continue",
+      "lambda", "const", "let", "var", "function", "export", "default", "type",
+      "interface", "new", "throw", "catch", "switch", "case",
+    ]);
+    const constSet = new Set(["None", "True", "False", "null", "true", "false", "self", "cls"]);
+    const builtinSet = new Set([
+      "str", "int", "float", "bool", "list", "dict", "tuple", "set", "bytes",
+      "any", "all", "len", "print", "isinstance", "issubclass", "round", "min",
+      "max", "sum", "sorted", "enumerate", "zip", "range", "type", "object",
+      "Exception", "ValueError", "TypeError", "KeyError", "AssertionError",
+    ]);
+    const tokenRe =
+      /(#[^\n]*|\/\/[^\n]*|@[A-Za-z_][A-Za-z0-9_.]*|[rfbuRFBU]{0,2}"""[\s\S]*?"""|[rfbuRFBU]{0,2}'''[\s\S]*?'''|[rfbuRFBU]{0,2}"(?:\\.|[^"\\])*"(?=\s*:)|[rfbuRFBU]{0,2}"(?:\\.|[^"\\])*"|[rfbuRFBU]{0,2}'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\()|\b[A-Za-z_][A-Za-z0-9_]*(?=\s*=[^=])|\b[A-Z][A-Za-z0-9_]*\b|\b[A-Za-z_][A-Za-z0-9_]*\b|->|==|!=|<=|>=|\|)/g;
+
+    let out = "";
+    let last = 0;
+    for (const m of src.matchAll(tokenRe)) {
+      const idx = m.index || 0;
+      if (idx > last) out += escapeHtml(src.slice(last, idx));
+      const tok = m[0];
+      let cls = "";
+      if (tok.startsWith("#") || tok.startsWith("//")) {
+        cls = "tok-com";
+      } else if (tok.startsWith("@")) {
+        cls = "tok-dec";
+      } else if (
+        (tok.endsWith('"') || tok.endsWith("'")) &&
+        /^([rfbuRFBU]{0,2})["']/.test(tok)
+      ) {
+        const after = src.slice(idx + tok.length);
+        cls = /^\s*:/.test(after) ? "tok-key" : "tok-str";
+      } else if (/^\d/.test(tok)) {
+        cls = "tok-num";
+      } else if (kwSet.has(tok)) {
+        cls = "tok-kw";
+      } else if (constSet.has(tok)) {
+        cls = "tok-const";
+      } else if (builtinSet.has(tok) || /^[A-Z][A-Za-z0-9_]*$/.test(tok)) {
+        cls = "tok-type";
+      } else if (/^(->|==|!=|<=|>=|\|)$/.test(tok)) {
+        cls = "tok-op";
+      } else if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(tok)) {
+        const after = src.slice(idx + tok.length);
+        if (/^\s*\(/.test(after)) cls = "tok-fn";
+        else if (/^\s*=[^=]/.test(after)) cls = "tok-key";
+      }
+      out += cls ? `<span class="${cls}">${escapeHtml(tok)}</span>` : escapeHtml(tok);
+      last = idx + tok.length;
+    }
+    if (last < src.length) out += escapeHtml(src.slice(last));
+    return out;
+  }
+
+  function renderRichText(raw) {
+    const text = String(raw || "");
+    const parts = text.split(/(```[\s\S]*?```)/g);
+    return parts
+      .map((part) => {
+        if (part.startsWith("```") && part.endsWith("```")) {
+          const inner = part.slice(3, -3).replace(/^[a-zA-Z0-9_-]+\n/, "");
+          return `<pre><code>${escapeHtml(inner.trim())}</code></pre>`;
+        }
+        let safe = escapeHtml(part);
+        safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+        safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        safe = safe.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        safe = safe.replace(/\n/g, "<br />");
+        return safe;
+      })
+      .join("");
+  }
+
+  function formatSeconds(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function switchWorkspace(ws) {
+    state.workspace = ws;
+    els.wikiShell.classList.toggle("hidden", ws !== "wiki");
+    els.simShell.classList.toggle("hidden", ws !== "sim");
+    els.navWikiBtn.className = `btn btn-sm ${ws === "wiki" ? "btn-primary" : "btn-ghost"}`;
+    els.navSimBtn.className = `btn btn-sm ${ws === "sim" ? "btn-primary" : "btn-ghost"}`;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  // PYODIDE IN-BROWSER PYTHON RUNNER
+  let pyodidePromise = null;
+  let pyodideInstance = null;
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensurePyodide(statusEl) {
+    if (pyodideInstance) return pyodideInstance;
+    if (!pyodidePromise) {
+      pyodidePromise = (async () => {
+        if (statusEl) statusEl.textContent = "Loading Python (Pyodide ~10s first time)...";
+        if (!window.loadPyodide) {
+          await loadScript("https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js");
+        }
+        const py = await window.loadPyodide({
+          indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/",
+        });
+        // Mount repo helper Python modules into /repo
+        py.FS.mkdirTree("/repo/Notebooks");
+        py.FS.mkdirTree("/repo/Agent-Patterns");
+        const pyFiles = (WIKI && WIKI.pythonFiles) || {};
+        Object.entries(pyFiles).forEach(([rel, content]) => {
+          py.FS.writeFile(`/repo/${rel}`, content, { encoding: "utf8" });
+        });
+        await py.runPythonAsync(`
+import os, sys
+os.chdir("/repo/Notebooks")
+for p in ("/repo", "/repo/Notebooks", "/repo/Agent-Patterns"):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+`);
+        pyodideInstance = py;
+        if (statusEl) statusEl.textContent = "Python 3.12 (Pyodide) Ready";
+        return py;
+      })();
+    }
+    return pyodidePromise;
+  }
+
+  function preprocessNotebookCode(raw) {
+    const skipped = [];
+    const lines = String(raw || "").split("\n").map((line) => {
+      const t = line.trim();
+      if (t.startsWith("%pip ") || t.startsWith("!pip ") || t.startsWith("%")) {
+        skipped.push(t);
+        return `print("[browser] Skipped magic: ${t.replace(/"/g, '\\"')}")`;
+      }
+      return line;
+    });
+    return lines.join("\n");
+  }
+
+  async function runNotebookCell(cellEl, statusEl) {
+    const runBtn = cellEl.querySelector(".nb-run-btn");
+    const preCode = cellEl.querySelector("pre code");
+    const editor = cellEl.querySelector(".nb-editor");
+    const outEl = cellEl.querySelector(".nb-output");
+    const rawCode = editor && !editor.classList.contains("hidden")
+      ? editor.value
+      : (cellEl.dataset.rawSource || preCode?.textContent || "");
+
+    if (runBtn) {
+      runBtn.disabled = true;
+      runBtn.textContent = "Running...";
+    }
+    outEl.classList.remove("hidden", "nb-ok", "nb-err");
+    outEl.textContent = "Running in browser Python...";
+
+    try {
+      const py = await ensurePyodide(statusEl);
+      const code = preprocessNotebookCode(rawCode);
+      py.globals.set("__nb_user_code__", code);
+      const resultJson = await py.runPythonAsync(`
+import io, json, traceback, contextlib
+_buf_out = io.StringIO()
+_buf_err = io.StringIO()
+_ok = True
+with contextlib.redirect_stdout(_buf_out), contextlib.redirect_stderr(_buf_err):
+    try:
+        exec(compile(__nb_user_code__, "<cell>", "exec"), globals())
+    except Exception:
+        _ok = False
+        traceback.print_exc()
+json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
+`);
+      const res = JSON.parse(resultJson);
+      const combined = [res.out, res.err].filter(Boolean).join("\n").trim();
+      outEl.textContent = combined || "(executed with no stdout output)";
+      outEl.classList.add(res.ok ? "nb-ok" : "nb-err");
+    } catch (err) {
+      outEl.textContent = `Browser Python error: ${err.message || err}`;
+      outEl.classList.add("nb-err");
+    } finally {
+      if (runBtn) {
+        runBtn.disabled = false;
+        runBtn.textContent = "▶ Run";
+      }
+    }
+  }
+
+  function renderWikiSidebar() {
+    if (!WIKI) return;
+    els.wikiNavTree.innerHTML = "";
+    WIKI.sections.forEach((sec) => {
+      const isActiveGroup = sec.items.some((it) => it.path === state.currentWikiPath);
+      const details = document.createElement("details");
+      details.className = "wiki-nav-group";
+      details.open = isActiveGroup;
+
+      const summary = document.createElement("summary");
+      summary.innerHTML = `<span class="tree-chevron" aria-hidden="true">▸</span><span>${escapeHtml(sec.title)}</span>`;
+      summary.addEventListener("click", () => {
+        if (!details.open) {
+          els.wikiNavTree.querySelectorAll(".wiki-nav-group[open]").forEach((other) => {
+            if (other !== details) other.open = false;
+          });
+        }
+      });
+      details.appendChild(summary);
+
+      const list = document.createElement("div");
+      list.className = "wiki-nav-items";
+      sec.items.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `wiki-nav-link${item.path === state.currentWikiPath ? " active" : ""}`;
+        btn.innerHTML = `<span class="tree-label">${escapeHtml(item.title)}</span>${
+          item.kind === "notebook" ? '<span class="nb-pill">.ipynb</span>' : ""
+        }`;
+        btn.addEventListener("click", () => {
+          openWikiPage(item.path);
+          els.wikiSidebar.classList.remove("open");
+        });
+        list.appendChild(btn);
+      });
+      details.appendChild(list);
+      els.wikiNavTree.appendChild(details);
+    });
+  }
+
+  function openWikiPage(path, pushHash = true) {
+    if (!WIKI || !WIKI.pages[path]) return;
+    state.currentWikiPath = path;
+    switchWorkspace("wiki");
+    if (pushHash) {
+      window.location.hash = `#wiki/${encodeURIComponent(path)}`;
+    }
+
+    const page = WIKI.pages[path];
+    els.wikiBreadcrumb.textContent = `${page.sectionTitle}  /  ${page.path}`;
+
+    const domMatch = path.match(/(D[1-8])-/);
+    if (domMatch) {
+      const dom = domMatch[1];
+      els.wikiDomainPracticeBtn.classList.remove("hidden");
+      els.wikiDomainPracticeBtn.textContent = `Practice ${dom} Questions →`;
+      els.wikiDomainPracticeBtn.onclick = () => startDomainDrill(dom);
+    } else {
+      els.wikiDomainPracticeBtn.classList.add("hidden");
+    }
+
+    const toc = [];
+    if (page.kind === "notebook") {
+      let codeIdx = 1;
+      const toolbarHtml = `
+        <div class="nb-toolbar">
+          <div>
+            <span class="badge badge-accent">In-Browser Python (Pyodide)</span>
+            <span id="nbRuntimeStatus" class="muted" style="font-size:0.82rem;margin-left:0.45rem;">
+              ${pyodideInstance ? "Python Ready" : "Click ▶ Run on any cell (Offline Simulation runs in browser)"}
+            </span>
+          </div>
+          <div class="nb-toolbar-actions">
+            <button id="nbRunAllBtn" class="btn btn-primary btn-sm" type="button">▶ Run All Offline Cells</button>
+            <button id="nbResetRuntimeBtn" class="btn btn-ghost btn-sm" type="button">↺ Reset Runtime</button>
+          </div>
+        </div>
+      `;
+      const parts = page.cells.map((cell) => {
+        if (cell.type === "markdown") {
+          return `<div class="nb-cell">${renderMarkdown(cell.source, path, toc)}</div>`;
+        }
+        const label = `In [${codeIdx++}]`;
+        const outHtml = cell.output
+          ? `<div class="nb-output">${escapeHtml(cell.output)}</div>`
+          : `<div class="nb-output hidden"></div>`;
+        return `
+          <div class="nb-cell nb-code-cell" data-raw-source="${escapeHtml(cell.source)}">
+            <div class="nb-cell-label">
+              <span>${label} · Python</span>
+              <div class="nb-cell-actions">
+                <button class="nb-run-btn" type="button">▶ Run</button>
+                <button class="copy-code-btn nb-edit-btn" type="button">✎ Edit</button>
+                <button class="copy-code-btn" type="button">Copy</button>
+              </div>
+            </div>
+            <pre><code class="language-python">${highlightCode(cell.source)}</code></pre>
+            <textarea class="nb-editor hidden" spellcheck="false">${escapeHtml(cell.source)}</textarea>
+            ${outHtml}
+          </div>
+        `;
+      });
+      els.wikiBody.innerHTML = toolbarHtml + parts.join("\n");
+
+      const statusEl = document.getElementById("nbRuntimeStatus");
+      const runAllBtn = document.getElementById("nbRunAllBtn");
+      const resetBtn = document.getElementById("nbResetRuntimeBtn");
+      if (runAllBtn) {
+        runAllBtn.onclick = async () => {
+          runAllBtn.disabled = true;
+          const cells = Array.from(els.wikiBody.querySelectorAll(".nb-code-cell"));
+          for (const c of cells) {
+            const raw = c.dataset.rawSource || "";
+            if (raw.includes("Part 2") && raw.includes("LIVE_MODE")) continue;
+            await runNotebookCell(c, statusEl);
+          }
+          runAllBtn.disabled = false;
+        };
+      }
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          pyodideInstance = null;
+          pyodidePromise = null;
+          if (statusEl) statusEl.textContent = "Runtime reset. Click ▶ Run to re-initialize.";
+        };
+      }
+    } else {
+      els.wikiBody.innerHTML = renderMarkdown(page.content, path, toc);
+    }
+
+    els.wikiTocList.innerHTML = toc
+      .map(
+        (t) =>
+          `<li class="toc-h${t.level}"><a href="#${escapeHtml(t.id)}" data-toc-id="${escapeHtml(t.id)}">${escapeHtml(t.text)}</a></li>`
+      )
+      .join("");
+
+    // Render Mermaid diagrams if CDN loaded
+    if (window.mermaid) {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "default",
+        });
+        window.mermaid.run({ nodes: els.wikiBody.querySelectorAll(".mermaid") });
+      } catch {
+        // Fallback leaves raw mermaid text visible
+      }
+    }
+
+    // Pager (Previous / Back to top / Next)
+    const orderedPaths = WIKI.sections.flatMap((s) => s.items.map((it) => it.path));
+    const idx = orderedPaths.indexOf(path);
+    const prevPath = idx > 0 ? orderedPaths[idx - 1] : null;
+    const nextPath = idx >= 0 && idx < orderedPaths.length - 1 ? orderedPaths[idx + 1] : null;
+    els.wikiPager.innerHTML = "";
+
+    if (prevPath) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "pager-card pager-prev";
+      card.innerHTML = `<span class="pager-dir">← Previous</span><span class="pager-title">${escapeHtml(WIKI.pages[prevPath].title)}</span>`;
+      card.onclick = () => openWikiPage(prevPath);
+      els.wikiPager.appendChild(card);
+    } else {
+      els.wikiPager.appendChild(document.createElement("span"));
+    }
+
+    const topBtn = document.createElement("button");
+    topBtn.type = "button";
+    topBtn.className = "btn btn-ghost btn-sm";
+    topBtn.textContent = "↑ Top";
+    topBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+    els.wikiPager.appendChild(topBtn);
+
+    if (nextPath) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "pager-card pager-next";
+      card.innerHTML = `<span class="pager-dir">Next →</span><span class="pager-title">${escapeHtml(WIKI.pages[nextPath].title)}</span>`;
+      card.onclick = () => openWikiPage(nextPath);
+      els.wikiPager.appendChild(card);
+    } else {
+      els.wikiPager.appendChild(document.createElement("span"));
+    }
+
+    renderWikiSidebar();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function runWikiSearch(query) {
+    const q = query.trim().toLowerCase();
+    if (!q || !WIKI) {
+      els.wikiSearchResults.classList.add("hidden");
+      els.wikiSearchResults.innerHTML = "";
+      return;
+    }
+    const hits = [];
+    Object.values(WIKI.pages).forEach((page) => {
+      const hay =
+        page.kind === "notebook"
+          ? page.cells.map((c) => c.source).join("\n")
+          : page.content;
+      if (page.title.toLowerCase().includes(q) || hay.toLowerCase().includes(q)) {
+        hits.push(page);
+      }
+    });
+
+    els.wikiSearchResults.classList.remove("hidden");
+    els.wikiSearchResults.innerHTML = "";
+    if (!hits.length) {
+      els.wikiSearchResults.innerHTML = '<small class="muted">No matching pages.</small>';
+      return;
+    }
+    hits.slice(0, 12).forEach((page) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "search-hit";
+      btn.innerHTML = `<strong>${escapeHtml(page.title)}</strong><small>${escapeHtml(page.sectionTitle)}</small>`;
+      btn.onclick = () => {
+        els.wikiSearchInput.value = "";
+        els.wikiSearchResults.classList.add("hidden");
+        openWikiPage(page.path);
+      };
+      els.wikiSearchResults.appendChild(btn);
+    });
+  }
+
+  // SIMULATOR LOGIC
+  function showSimView(name) {
+    switchWorkspace("sim");
+    els.homeView.classList.toggle("hidden", name !== "home");
+    els.runnerView.classList.toggle("hidden", name !== "runner");
+    els.resultsView.classList.toggle("hidden", name !== "results");
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    els.themeToggleBtn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+  }
+
+  function initTheme() {
+    const saved = localStorage.getItem(STORAGE_THEME_KEY) || "light";
+    applyTheme(saved);
+    const collapsed = localStorage.getItem(STORAGE_SIDEBAR_KEY) === "1";
+    if (collapsed) els.wikiShell.classList.add("sidebar-collapsed");
+  }
+
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    const next = cur === "dark" ? "light" : "dark";
+    localStorage.setItem(STORAGE_THEME_KEY, next);
+    applyTheme(next);
+  }
+
+  function getSelectedMode() {
+    const checked = document.querySelector('input[name="simMode"]:checked');
+    return checked ? checked.value : "exam";
+  }
+
+  function saveSession() {
+    if (!state.exam) return;
+    localStorage.setItem(
+      STORAGE_SESSION_KEY,
+      JSON.stringify({
+        mode: state.mode,
+        exam: state.exam,
+        currentIndex: state.currentIndex,
+        answers: state.answers,
+        flagged: state.flagged,
+        checked: state.checked,
+        secondsLeft: state.secondsLeft,
+        secondsElapsed: state.secondsElapsed,
+      })
+    );
+  }
+
+  function clearSavedSession() {
+    localStorage.removeItem(STORAGE_SESSION_KEY);
+  }
+
+  function stopTimer() {
+    if (state.timerId !== null) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  function updateTimerDisplay() {
+    if (state.mode === "exam") {
+      els.timerDisplay.textContent = formatSeconds(state.secondsLeft);
+      els.timerBox.classList.toggle("timer-warn", state.secondsLeft <= 300);
+      els.timerBox.querySelector(".timer-label").textContent = "Time Left";
+    } else {
+      els.timerDisplay.textContent = formatSeconds(state.secondsElapsed);
+      els.timerBox.classList.remove("timer-warn");
+      els.timerBox.querySelector(".timer-label").textContent = "Elapsed";
+    }
+  }
+
+  function startTimer() {
+    stopTimer();
+    updateTimerDisplay();
+    state.timerId = setInterval(() => {
+      state.secondsElapsed += 1;
+      if (state.mode === "exam") {
+        state.secondsLeft = Math.max(0, state.secondsLeft - 1);
+        updateTimerDisplay();
+        if (state.secondsLeft === 0) {
+          stopTimer();
+          submitExam(true);
+          return;
+        }
+      } else {
+        updateTimerDisplay();
+      }
+      if (state.secondsElapsed % 5 === 0) saveSession();
+    }, 1000);
+  }
+
+  function startExam(examObj, mode) {
+    state.mode = mode || getSelectedMode();
+    state.exam = examObj;
+    state.currentIndex = 0;
+    state.answers = {};
+    state.flagged = {};
+    state.checked = {};
+    state.secondsLeft = (examObj.timeLimitMinutes || 60) * 60;
+    state.secondsElapsed = 0;
+    saveSession();
+    openRunner();
+  }
+
+  function startDomainDrill(dom) {
+    const items = [];
+    DATA.exams.forEach((ex) => {
+      ex.questions.forEach((q) => {
+        if (q.domain === dom) items.push({ ...q, id: `${ex.id}:${q.id}` });
+      });
+    });
+    startExam(
+      {
+        id: `drill-${dom}`,
+        title: `Domain Drill — ${dom}: ${DATA.domains[dom]}`,
+        timeLimitMinutes: Math.max(15, Math.round(items.length * 1.7)),
+        questionCount: items.length,
+        questions: items,
+      },
+      "practice"
+    );
+  }
+
+  function openRunner() {
+    showSimView("runner");
+    els.runnerTitle.textContent = state.exam.title;
+    els.runnerModeBadge.textContent =
+      state.mode === "exam" ? "Timed Exam Mode" : "Study / Practice Mode";
+    renderQuestion();
+    renderNavigator();
+    startTimer();
+  }
+
+  function isAnswerCorrect(q, userAns) {
+    const a = (userAns || []).slice().sort().join(",");
+    const b = (q.answer || []).slice().sort().join(",");
+    return a.length > 0 && a === b;
+  }
+
+  function renderRationaleHtml(q, userAns) {
+    const ok = isAnswerCorrect(q, userAns);
+    const incItems = Object.entries(q.whyIncorrect || {})
+      .map(([letter, text]) => `<li><strong>${escapeHtml(letter)}:</strong> ${renderRichText(text)}</li>`)
+      .join("");
+    return `
+      <p><strong>${ok ? "✅ Correct!" : "❌ Incorrect."}</strong>
+      Correct answer: <strong>${escapeHtml(q.answer.join(", "))}</strong>
+      ${q.topic ? ` · <span class="muted">${renderRichText(q.topic)}</span>` : ""}</p>
+      <p><strong>✅ Why Correct:</strong> ${renderRichText(q.whyCorrect)}</p>
+      ${incItems ? `<p><strong>❌ Why Other Options Are Incorrect:</strong></p><ul>${incItems}</ul>` : ""}
+      ${q.examHint ? `<p><strong>💡 Exam Hint:</strong> ${renderRichText(q.examHint)}</p>` : ""}
+    `;
+  }
+
+  function renderQuestion() {
+    const q = state.exam.questions[state.currentIndex];
+    const total = state.exam.questions.length;
+    const userAns = state.answers[q.id] || [];
+    const isChecked = state.mode === "practice" && Boolean(state.checked[q.id]);
+
+    els.qNumberBadge.textContent = `Q${state.currentIndex + 1} / ${total}`;
+    els.qIdBadge.textContent = q.id;
+    els.qDomainBadge.textContent = `${q.domain}: ${q.domainName}`;
+    els.qMultiBadge.classList.toggle("hidden", !q.multiSelect);
+    els.flagBtn.classList.toggle("flag-active", Boolean(state.flagged[q.id]));
+    els.flagBtn.textContent = state.flagged[q.id] ? "⚑ Flagged" : "⚑ Flag";
+    els.qPrompt.innerHTML = renderRichText(q.prompt);
+
+    els.qOptions.innerHTML = "";
+    Object.entries(q.options).forEach(([letter, text]) => {
+      const selected = userAns.includes(letter);
+      const item = document.createElement("label");
+      item.className = "option-item";
+      if (selected) item.classList.add("selected");
+      if (isChecked) {
+        if (q.answer.includes(letter)) item.classList.add("opt-correct");
+        else if (selected) item.classList.add("opt-incorrect");
+      }
+
+      const input = document.createElement("input");
+      input.type = q.multiSelect ? "checkbox" : "radio";
+      input.name = `opt_${q.id}`;
+      input.value = letter;
+      input.checked = selected;
+      input.addEventListener("change", () => handleSelectOption(q, letter));
+
+      const badge = document.createElement("span");
+      badge.className = "option-letter";
+      badge.textContent = letter;
+
+      const body = document.createElement("div");
+      body.innerHTML = renderRichText(text);
+
+      item.appendChild(input);
+      item.appendChild(badge);
+      item.appendChild(body);
+      els.qOptions.appendChild(item);
+    });
+
+    els.practiceCheckRow.classList.toggle("hidden", state.mode !== "practice");
+    if (isChecked) {
+      els.rationalePanel.classList.remove("hidden", "is-correct", "is-wrong");
+      els.rationalePanel.classList.add(isAnswerCorrect(q, userAns) ? "is-correct" : "is-wrong");
+      els.rationalePanel.innerHTML = renderRationaleHtml(q, userAns);
+    } else {
+      els.rationalePanel.classList.add("hidden");
+      els.rationalePanel.innerHTML = "";
+    }
+
+    els.prevBtn.disabled = state.currentIndex === 0;
+    els.nextBtn.textContent = state.currentIndex === total - 1 ? "Finish & Review →" : "Next →";
+  }
+
+  function handleSelectOption(q, letter) {
+    const current = state.answers[q.id] ? state.answers[q.id].slice() : [];
+    if (q.multiSelect) {
+      const idx = current.indexOf(letter);
+      if (idx >= 0) current.splice(idx, 1);
+      else {
+        if (current.length >= 2) current.shift();
+        current.push(letter);
+      }
+      state.answers[q.id] = current.sort();
+    } else {
+      state.answers[q.id] = [letter];
+    }
+    if (state.mode === "practice" && state.checked[q.id]) delete state.checked[q.id];
+    saveSession();
+    renderQuestion();
+    renderNavigator();
+  }
+
+  function renderNavigator() {
+    const qs = state.exam.questions;
+    const answeredCount = qs.filter((q) => (state.answers[q.id] || []).length > 0).length;
+    els.answeredCountLabel.textContent = `${answeredCount} / ${qs.length} answered`;
+
+    els.questionGrid.innerHTML = "";
+    qs.forEach((q, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "q-cell";
+      btn.textContent = String(idx + 1);
+      if (idx === state.currentIndex) btn.classList.add("current");
+      if (state.flagged[q.id]) btn.classList.add("flagged");
+      else if ((state.answers[q.id] || []).length > 0) btn.classList.add("answered");
+
+      if (state.mode === "practice" && state.checked[q.id]) {
+        btn.classList.add(isAnswerCorrect(q, state.answers[q.id]) ? "checked-ok" : "checked-bad");
+      }
+
+      btn.addEventListener("click", () => {
+        state.currentIndex = idx;
+        saveSession();
+        renderQuestion();
+        renderNavigator();
+      });
+      els.questionGrid.appendChild(btn);
+    });
+  }
+
+  function submitExam(autoSubmitted = false) {
+    const qs = state.exam.questions;
+    const unanswered = qs.filter((q) => (state.answers[q.id] || []).length === 0).length;
+    if (!autoSubmitted && unanswered > 0) {
+      if (!window.confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+    }
+
+    stopTimer();
+    clearSavedSession();
+
+    let correct = 0;
+    const domainTotals = {};
+    const domainCorrect = {};
+    qs.forEach((q) => {
+      domainTotals[q.domain] = (domainTotals[q.domain] || 0) + 1;
+      if (isAnswerCorrect(q, state.answers[q.id])) {
+        correct += 1;
+        domainCorrect[q.domain] = (domainCorrect[q.domain] || 0) + 1;
+      }
+    });
+
+    const total = qs.length;
+    const ratio = total > 0 ? correct / total : 0;
+    const scaled = Math.round(100 + ratio * 900);
+    const result = {
+      examId: state.exam.id,
+      title: state.exam.title,
+      mode: state.mode,
+      correct,
+      total,
+      percent: Math.round(ratio * 1000) / 10,
+      scaled,
+      passed: scaled >= DATA.passingScore,
+      secondsElapsed: state.secondsElapsed,
+      flaggedCount: Object.keys(state.flagged).filter((k) => state.flagged[k]).length,
+      domainTotals,
+      domainCorrect,
+      timestamp: new Date().toISOString(),
+    };
+
+    const list = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || "[]");
+    list.unshift(result);
+    localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list.slice(0, 15)));
+
+    renderResults(result);
+    showSimView("results");
+  }
+
+  function renderResults(result) {
+    els.resultsTitle.textContent = result.title;
+    els.resultsSubtitle.textContent =
+      result.mode === "exam" ? "Timed Exam Simulation" : "Study / Practice Mode";
+    els.scaledScoreVal.textContent = String(result.scaled);
+    els.passBadge.textContent = result.passed ? "PASS" : "NEEDS REVIEW";
+    els.passBadge.className = `badge ${result.passed ? "badge-pass" : "badge-fail"}`;
+    els.rawScoreVal.textContent = `${result.correct} / ${result.total}`;
+    els.percentVal.textContent = `${result.percent}%`;
+    els.timeUsedVal.textContent = formatSeconds(result.secondsElapsed);
+    els.flaggedSummaryVal.textContent = `${result.flaggedCount} flagged`;
+
+    els.domainBars.innerHTML = "";
+    Object.keys(result.domainTotals)
+      .sort()
+      .forEach((dom) => {
+        const tot = result.domainTotals[dom];
+        const cor = result.domainCorrect[dom] || 0;
+        const pct = Math.round((cor / tot) * 100);
+        const row = document.createElement("div");
+        row.className = "domain-bar-row";
+        row.innerHTML = `
+          <span><strong>${escapeHtml(dom)}</strong> ${escapeHtml(DATA.domains[dom] || "")}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <span>${cor}/${tot} (${pct}%)</span>
+        `;
+        els.domainBars.appendChild(row);
+      });
+
+    renderReviewList("all");
+  }
+
+  function renderReviewList(filter) {
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.filter === filter);
+    });
+    els.reviewList.innerHTML = "";
+    state.exam.questions.forEach((q, idx) => {
+      const userAns = state.answers[q.id] || [];
+      const ok = isAnswerCorrect(q, userAns);
+      const isFlagged = Boolean(state.flagged[q.id]);
+      if (filter === "incorrect" && ok) return;
+      if (filter === "flagged" && !isFlagged) return;
+
+      const card = document.createElement("div");
+      card.className = "review-item";
+      card.innerHTML = `
+        <div class="question-top">
+          <div class="question-tags">
+            <span class="badge ${ok ? "badge-pass" : "badge-fail"}">${ok ? "✓ Correct" : "✗ Incorrect"}</span>
+            <span class="badge">Q${idx + 1} · ${escapeHtml(q.id)}</span>
+            <span class="badge">${escapeHtml(q.domain)}: ${escapeHtml(q.domainName)}</span>
+            ${isFlagged ? '<span class="badge badge-warn">⚑ Flagged</span>' : ""}
+          </div>
+          <span class="muted">Your answer: <strong>${escapeHtml(userAns.join(", ") || "—")}</strong></span>
+        </div>
+        <div class="question-prompt">${renderRichText(q.prompt)}</div>
+        <div class="rationale-panel ${ok ? "is-correct" : "is-wrong"}">${renderRationaleHtml(q, userAns)}</div>
+      `;
+      els.reviewList.appendChild(card);
+    });
+    if (!els.reviewList.children.length) {
+      els.reviewList.innerHTML = '<p class="muted">No questions match this filter.</p>';
+    }
+  }
+
+  function renderSimHome() {
+    showSimView("home");
+    els.examGrid.innerHTML = "";
+    DATA.exams.forEach((exam) => {
+      const card = document.createElement("div");
+      card.className = "exam-card";
+      card.innerHTML = `
+        <div>
+          <h4>${escapeHtml(exam.title)}</h4>
+          <div class="exam-card-meta">
+            <span class="badge">${exam.questionCount} items</span>
+            <span class="badge">${exam.timeLimitMinutes} min</span>
+          </div>
+        </div>
+      `;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-primary";
+      btn.textContent = "Start";
+      btn.addEventListener("click", () => startExam(exam, getSelectedMode()));
+      card.appendChild(btn);
+      els.examGrid.appendChild(card);
+    });
+
+    els.domainSelect.innerHTML = "";
+    Object.entries(DATA.domains).forEach(([code, name]) => {
+      const count = DATA.exams.reduce(
+        (acc, ex) => acc + ex.questions.filter((q) => q.domain === code).length,
+        0
+      );
+      const opt = document.createElement("option");
+      opt.value = code;
+      opt.textContent = `${code}: ${name} (${count} items)`;
+      els.domainSelect.appendChild(opt);
+    });
+
+    const savedRaw = localStorage.getItem(STORAGE_SESSION_KEY);
+    if (savedRaw) {
+      try {
+        const saved = JSON.parse(savedRaw);
+        els.resumeSummary.textContent = `${saved.exam.title} (${Object.keys(saved.answers || {}).length}/${saved.exam.questions.length} answered)`;
+        els.resumeBanner.classList.remove("hidden");
+      } catch {
+        els.resumeBanner.classList.add("hidden");
+      }
+    } else {
+      els.resumeBanner.classList.add("hidden");
+    }
+
+    const hist = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || "[]");
+    els.historySection.classList.toggle("hidden", hist.length === 0);
+    els.historyList.innerHTML = "";
+    hist.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "history-row";
+      row.innerHTML = `
+        <div><strong>${escapeHtml(item.title)}</strong> <span class="muted">· ${escapeHtml(new Date(item.timestamp).toLocaleString())}</span></div>
+        <div>
+          <span class="badge ${item.passed ? "badge-pass" : "badge-fail"}">${item.scaled}/1000 (${item.passed ? "PASS" : "NEEDS REVIEW"})</span>
+          <span class="muted"> ${item.correct}/${item.total} (${item.percent}%)</span>
+        </div>
+      `;
+      els.historyList.appendChild(row);
+    });
+  }
+
+  function handleHashRoute() {
+    const h = window.location.hash || "";
+    if (h === "#simulator") {
+      renderSimHome();
+    } else if (h.startsWith("#wiki/")) {
+      const path = decodeURIComponent(h.slice(6));
+      if (WIKI && WIKI.pages[path]) openWikiPage(path, false);
+      else openWikiPage("README.md", false);
+    } else if (WIKI) {
+      openWikiPage("README.md", false);
+    } else {
+      renderSimHome();
+    }
+  }
+
+  function wireEvents() {
+    els.navWikiBtn.addEventListener("click", () => openWikiPage(state.currentWikiPath || "README.md"));
+    els.navSimBtn.addEventListener("click", () => {
+      window.location.hash = "#simulator";
+      renderSimHome();
+    });
+    els.sidebarToggleBtn.addEventListener("click", () => {
+      if (window.innerWidth <= 860) {
+        els.wikiSidebar.classList.toggle("open");
+      } else {
+        const collapsed = els.wikiShell.classList.toggle("sidebar-collapsed");
+        localStorage.setItem(STORAGE_SIDEBAR_KEY, collapsed ? "1" : "0");
+      }
+    });
+    els.backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    window.addEventListener("scroll", () => {
+      els.backToTopBtn.classList.toggle("hidden", window.scrollY < 320);
+    });
+    els.wikiSearchInput.addEventListener("input", (e) => runWikiSearch(e.target.value));
+
+    els.wikiBody.addEventListener("click", (e) => {
+      const runBtn = e.target.closest(".nb-run-btn");
+      if (runBtn) {
+        const cellEl = runBtn.closest(".nb-code-cell");
+        const statusEl = document.getElementById("nbRuntimeStatus");
+        if (cellEl) runNotebookCell(cellEl, statusEl);
+        return;
+      }
+      const editBtn = e.target.closest(".nb-edit-btn");
+      if (editBtn) {
+        const cellEl = editBtn.closest(".nb-code-cell");
+        const pre = cellEl?.querySelector("pre");
+        const editor = cellEl?.querySelector(".nb-editor");
+        if (pre && editor) {
+          const editing = !editor.classList.contains("hidden");
+          if (editing) {
+            cellEl.dataset.rawSource = editor.value;
+            pre.querySelector("code").innerHTML = highlightCode(editor.value);
+            editor.classList.add("hidden");
+            pre.classList.remove("hidden");
+            editBtn.textContent = "✎ Edit";
+          } else {
+            editor.value = cellEl.dataset.rawSource || pre.textContent || "";
+            pre.classList.add("hidden");
+            editor.classList.remove("hidden");
+            editBtn.textContent = "✓ Done";
+          }
+        }
+        return;
+      }
+      const copyBtn = e.target.closest(".copy-code-btn");
+      if (copyBtn) {
+        const cellEl = copyBtn.closest(".code-block-wrap, .nb-code-cell");
+        const codeEl = cellEl?.querySelector("code");
+        if (codeEl && navigator.clipboard) {
+          navigator.clipboard.writeText(cellEl.dataset?.rawSource || codeEl.textContent || "");
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+        }
+        return;
+      }
+      const a = e.target.closest("a");
+      if (!a) return;
+      if (a.dataset.wikiPath) {
+        e.preventDefault();
+        openWikiPage(a.dataset.wikiPath);
+      } else if (a.dataset.simSource) {
+        e.preventDefault();
+        const ex = DATA.exams.find((x) => x.source === a.dataset.simSource);
+        if (ex) {
+          switchWorkspace("sim");
+          startExam(ex, getSelectedMode());
+        } else {
+          renderSimHome();
+        }
+      }
+    });
+
+    els.wikiTocList.addEventListener("click", (e) => {
+      const a = e.target.closest("a[data-toc-id]");
+      if (!a) return;
+      e.preventDefault();
+      const target = document.getElementById(a.dataset.tocId);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    els.themeToggleBtn.addEventListener("click", toggleTheme);
+    els.startDomainDrillBtn.addEventListener("click", () => startDomainDrill(els.domainSelect.value));
+    els.resumeBtn.addEventListener("click", () => {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY));
+      Object.assign(state, saved);
+      openRunner();
+    });
+    els.discardResumeBtn.addEventListener("click", () => {
+      clearSavedSession();
+      renderSimHome();
+    });
+    els.clearHistoryBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_HISTORY_KEY);
+      renderSimHome();
+    });
+    els.exitExamBtn.addEventListener("click", () => {
+      stopTimer();
+      saveSession();
+      renderSimHome();
+    });
+    els.submitExamBtn.addEventListener("click", () => submitExam(false));
+    els.flagBtn.addEventListener("click", () => {
+      const q = state.exam.questions[state.currentIndex];
+      state.flagged[q.id] = !state.flagged[q.id];
+      saveSession();
+      renderQuestion();
+      renderNavigator();
+    });
+    els.checkAnswerBtn.addEventListener("click", () => {
+      const q = state.exam.questions[state.currentIndex];
+      state.checked[q.id] = true;
+      saveSession();
+      renderQuestion();
+      renderNavigator();
+    });
+    els.prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        saveSession();
+        renderQuestion();
+        renderNavigator();
+      }
+    });
+    els.nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < state.exam.questions.length - 1) {
+        state.currentIndex += 1;
+        saveSession();
+        renderQuestion();
+        renderNavigator();
+      } else {
+        submitExam(false);
+      }
+    });
+    els.retakeBtn.addEventListener("click", () => startExam(state.exam, state.mode));
+    els.resultsHomeBtn.addEventListener("click", renderSimHome);
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => renderReviewList(btn.dataset.filter));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (state.workspace !== "sim" || els.runnerView.classList.contains("hidden")) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      const key = e.key.toUpperCase();
+      const q = state.exam.questions[state.currentIndex];
+      if (["A", "B", "C", "D", "E"].includes(key) && q.options[key]) handleSelectOption(q, key);
+      else if (e.key === "ArrowLeft" && state.currentIndex > 0) els.prevBtn.click();
+      else if (e.key === "ArrowRight") els.nextBtn.click();
+      else if (key === "F") els.flagBtn.click();
+    });
+
+    window.addEventListener("hashchange", handleHashRoute);
+  }
+
+  initTheme();
+  wireEvents();
+  handleHashRoute();
+})();
