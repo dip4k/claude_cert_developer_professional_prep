@@ -1,14 +1,15 @@
 # `CCDV-P v1.0` Complete Exam Refresher & Quick Guide
 
-**Claude Certified Developer – Professional** | Complete Pre-Exam & Mock-Exam Study Reference  
+**Claude Certified Developer – Professional** | Complete Exam Study &amp; Quick-Reference Guide  
 **70 Items** (`60` Scored + `10` Unscored Pretest) · **120 Min** (~1.7 min/item) · **Passing Score:** `720 / 1,000` · **Fee:** `$175 USD` · **Effective:** November 2026 (`v1.0`)  
+Prepared by **Deepak Chauhan** ([github.com/dip4k](https://github.com/dip4k)) · Printable Version: [CCDV-P-Pre-Exam-Refresher-Printable.html](./CCDV-P-Pre-Exam-Refresher-Printable.html)  
 Cross-reference companions: [Exam-Blueprint.md](../Exam-Blueprint.md) · [Quick-Reference.md](../Cheat-Sheets/Quick-Reference.md) · [Exam-Distractors-and-Lookalikes.md](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md)
 
 ---
 
 ## 1. Exam Logistics, Three-Pass Pacing & 60-Second Triage
 
-This refresher is your calm, high-yield companion right before a mock exam or the real **Claude Certified Developer – Professional (`CCDV-P v1.0`)** exam. Unlike Foundations (`CCDV-F`), which checks whether you know how the Application Programming Interface (`API`) works, Professional tests whether you can **make sound production trade-offs** under real constraints such as Zero Data Retention (`ZDR`), cloud feature parity, Service Level Objectives (`SLOs`), evaluation reliability, and multi-agent fleet safety.
+This refresher is your calm, high-yield companion right before a practice exam or the real **Claude Certified Developer – Professional (`CCDV-P v1.0`)** exam. Unlike Foundations (`CCDV-F`), which checks whether you know how the Application Programming Interface (`API`) works, Professional tests whether you can **make sound production trade-offs** under real constraints such as Zero Data Retention (`ZDR`), cloud feature parity, Service Level Objectives (`SLOs`), evaluation reliability, and multi-agent fleet safety.
 
 ### Official Exam Scoring & Policies
 
