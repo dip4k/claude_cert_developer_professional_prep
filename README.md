@@ -5,7 +5,7 @@
 
 This standalone repository prepares you to operate Claude-powered applications, tool-using agents, and coding-agent fleets in production at scale for the **Claude Certified Developer – Professional (`CCDV-P`)** credential. It pairs plain-language domain study guides with 20 production scenarios, 8 cross-domain deep dives, 10 artifact diagnostics, 8 Jupyter practice notebooks, runnable Python 3.12+ `unittest` checks, refreshers, a 32-item question bank, six 35-item sprints, and a full-length 70-item / 120-minute simulation (`312` total practice items).
 
-- **Interactive Practice:** Use the **Exam Simulator** in the top bar to drill all `312` items timed or by domain (or run `python -m http.server 8001 --directory docs` locally; see [docs/README.md](./docs/README.md)).
+- **Interactive Practice:** [Start Exam Simulator →](#simulator) to drill all `312` items timed or by domain (or run `python -m http.server 8001 --directory docs` locally; see [docs/README.md](./docs/README.md)).
 
 ---
 
