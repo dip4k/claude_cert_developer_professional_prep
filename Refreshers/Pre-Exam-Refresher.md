@@ -9,8 +9,8 @@
 1. **🔄 Retry vs. Branch (`D2` / `D4`):** Never put every error into one backoff loop. Retry `429 rate_limit_error` and `529 overloaded_error` with jitter, trip a circuit breaker on `enforced_spend_limit_reached`, raise budget or chunk on `max_tokens`, and route `refusal` to a safety path.
 2. **🤖 Workflow vs. Agent (`D1`):** When 90%+ of production traces follow a fixed step sequence, compile the happy path into a **deterministic workflow** and route only rare exceptions to a bounded agent (`max_turns`).
 3. **💾 Crash Recovery (`D1`):** SDK `max_retries` cannot survive pod restarts. Persist step-level **durable checkpoints** storing `model_id` and `harness_version`, and pair mutating tools with gateway **idempotency keys**.
-4. **🧱 Cache-Safe Updates (`D1` / `D6`):** Keep **`Tools -> System -> Messages`** immutable and `output_config.effort` constant; append mid-session rule changes as new `user` or `tool` messages instead of editing `system`.
-5. **☁️ Cloud Failover (`D2`):** Never fail over blindly. **Microsoft Foundry** rejects Files API, Agent Skills, dynamic filtering, and programmatic tool calling (`HTTP 400`); **Claude Managed Agents** is unavailable on **Vertex AI and Foundry** (Public Preview on Amazon Bedrock AgentCore).
+4. **🧱 Cache-Safe Updates (`D1` / `D6`):** Keep **`Tools -> System -> Messages`** immutable and `output_config.effort` constant. Append mid-session rule changes as new `user` or `tool` messages instead of editing `system`.
+5. **☁️ Cloud Failover (`D2`):** Never fail over blindly. **Microsoft Foundry** rejects Files API, Agent Skills, dynamic filtering, and programmatic tool calling (`HTTP 400`). **Claude Managed Agents** is unavailable on **Vertex AI and Foundry** (it is in Public Preview on Amazon Bedrock AgentCore).
 6. **📡 ZDR Observability (`D3`):** Run **one** OpenTelemetry (`OTel`) source (`anthropic>=2.14.0` already ships built-in tracing) and keep **`NO_CONTENT` mode** so prompt/completion bodies never leave the Zero Data Retention (`ZDR`) boundary.
 7. **⚖️ LLM-as-Judge Gate (`D5`):** Always swap `(A, B)` and `(B, A)` candidate positions and verify **Cohen's kappa (`κ >= 0.70`)** against human labels before granting Continuous Integration (`CI`) or release-gating authority.
 8. **🔒 Exfiltration Triad (`D7`):** When private data, untrusted input, and external communication coexist, prompt warnings fail. Enforce **recipient allowlisting, tenant scoping, and Human-in-the-Loop (`HITL`) approval** deterministically outside the model.
@@ -25,7 +25,7 @@
 |---|---|
 | *Traces mix `429`, `max_tokens`, and `refusal` inside one retry loop.* | **Branch on stop condition:** back off `429`/`529` rate limits, raise budget or chunk on `max_tokens`, and route `refusal` to a safety path. |
 | *`HTTP 429` returns `error_code="enforced_spend_limit_reached"`.* | **Hard billing cap, not a rate limit:** trip the circuit breaker immediately, **never retry**, and alert billing. |
-| *Mid-stream SSE `overloaded_error` (`529`) arrives after `HTTP 200 OK`.* | Inspect the **terminal SSE event (`message_stop`)** before parsing; discard partial output and retry `529` with backoff. |
+| *Mid-stream SSE `overloaded_error` (`529`) arrives after `HTTP 200 OK`.* | Inspect the **terminal SSE event (`message_stop`)** before parsing. Discard partial output and retry `529` with backoff. |
 | *Can `POST /v1/messages` deduplicate mutations via `Idempotency-Key`?* | **No**—enforce idempotency keys inside your **tool gateway or downstream service**, not on `/v1/messages`. |
 | *Which compaction pair returns `HTTP 400` if combined?* | **`compact-2026-01-12` + `clear_tool_uses_20250919`**—use on-demand **`compact-2026-09-04`** instead when pruning tools. |
 | *Which structured-output combo returns `HTTP 400`?* | **`output_config.format` + Citations API**—split into a two-step cite-first, extract-JSON-second pipeline. |
@@ -35,13 +35,13 @@
 | *Which fields stay allowed in OTel under `ZDR` (`NO_CONTENT`)?* | `gen_ai.request.id`, token counts, cache hit/miss counts, latency, and `stop_reason` (never `input.messages` / `output.messages`). |
 | *Why do multi-window burn-rate alerts beat static error thresholds?* | They correlate fast and slow windows against your error budget, paging only on sustained `SLO` burn rather than brief spikes. |
 | *What do you check when a pairwise judge favors slot 1?* | **Swap `(A, B)`/`(B, A)` pairs**, measure **Cohen's `κ >= 0.70`**, and withhold gating authority until calibrated. |
-| *When should you optimize `pass^k` instead of `pass@k`?* | Use **`pass^k`** for **unattended production reliability** (all `k` runs must succeed); use `pass@k` when a human selects one winner. |
+| *When should you optimize `pass^k` instead of `pass@k`?* | Use **`pass^k`** for **unattended production reliability** (all `k` runs must succeed). Use `pass@k` when a human selects one winner. |
 | *What is the `claude-haiku-5-5` pricing cliff?* | Crossing **`100K` input tokens** triggers a **`5x` input price jump**—compact context or route larger inputs to `claude-sonnet-5-5`. |
 | *What are the 4 exact prompt-caching minimum token floors?* | **`512`** (`5.2`/`5.5`), **`1,024`** (`sonnet-4-6`/`4.8`/`sonnet-5`), **`2,048`** (`opus-4-7`), **`4,096`** (`opus-4-5`/`4-6`/`haiku-4-5`). |
 | *Why must Batch API never be used for `ZDR` or live chat?* | Batch API has a **24-hour window**, **29-day retention**, and **does not support `ZDR`**. |
 | *20 of 50,000 Batch API items failed. What do you re-submit?* | Re-submit **only the 20 failed `custom_id` items**, never the entire 50,000-item batch. |
 | *Two authoritative RAG sources disagree (`$1.2B` vs. `$1.4B`). What next?* | **Show both values side-by-side** with dates and citations—never average them into `$1.3B`. |
-| *A search tool finds 0 matches vs. times out. How is `isError` set?* | `0` valid matches returns **`isError: false`** (empty set); a timeout returns **`isError: true`** plus a Coverage Note. |
+| *A search tool finds 0 matches vs. times out. How is `isError` set?* | `0` valid matches returns **`isError: false`** (empty set). A timeout returns **`isError: true`** plus a Coverage Note. |
 | *What replaces `FastMCP` and `streamablehttp_client` in `mcp>=2.0.0`?* | **`MCPServer`** (`from mcp.server import MCPServer`) and **`streamable_http_client`** with OAuth 2.1 (`RFC 8707`/`9207`) + `Origin` check. |
 | *How do you secure an agent with CRM access, tickets, and email?* | Break the **exfiltration triad** deterministically with recipient allowlisting, tenant scoping, and `HITL` approval. |
 | *Why use workload identity federation instead of static API keys?* | Eliminates long-lived shared secrets, provides short-lived scoped credentials, and ties actions to auditable workload identities. |
@@ -91,7 +91,7 @@ If you can explain each mechanism below aloud in plain English, you are ready fo
 
 | Production Symptom | Root Cause | Instant Exam Fix |
 |---|---|---|
-| **3x cost spike during `429`/`max_tokens` outage** | Single retry loop treats all failures as transient | **Branch on stop condition**; never retry `enforced_spend_limit_reached` or `max_tokens` |
+| **3x cost spike during `429`/`max_tokens` outage** | Single retry loop treats all failures as transient | **Branch on stop condition.** Never retry `enforced_spend_limit_reached` or `max_tokens`. |
 | **In-flight resumed agents crash with `HTTP 400`** | Checkpoint carries `budget_tokens` onto `5.x` model | Store `model_id` in checkpoints and normalize to **`adaptive` thinking + `effort`** |
 | **Cache hit rate drops from `80%` to `4%`** | Dynamic rules edited `system` or `effort` toggled | Freeze `Tools -> System`, append deltas as messages, and pin `effort` |
 | **OTel collector ingestion suddenly doubles** | Built-in `anthropic>=2.14.0` tracing + contrib package | **Disable one OTel source** and keep `NO_CONTENT` mode under `ZDR` |
