@@ -44,9 +44,9 @@ flowchart TD
     Req["User Request"] --> Hub["Supervisor Kernel\n(Router + Policy)"]
     Hub -->|"Typed Task A"| W1["Worker 1: Legal\n(messages = [])"]
     Hub -->|"Typed Task B"| W2["Worker 2: Security\n(messages = [])"]
-    W1 -->|"Finding Card +\nCitations"| Hub
-    W2 -->|"Finding Card +\nCitations"| Hub
-    Hub -->|"Write After Step"| Ckpt["Durable Checkpoint\n(model_id + step)"]
+    W1 -->|"Finding Card + Citations"| Synth["Supervisor Synthesis"]
+    W2 -->|"Finding Card + Citations"| Synth
+    Synth -->|"Write After Step"| Ckpt["Durable Checkpoint\n(model_id + step)"]
     Ckpt --> Idem["Idempotency Key\nfor Tool Mutations"]
     Mesh["Anti-Pattern:\nPeer-to-Peer Mesh"] --> Fail["Token Explosion &\nCircular Loops"]
 ```

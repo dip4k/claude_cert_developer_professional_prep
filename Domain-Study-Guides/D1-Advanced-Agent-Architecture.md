@@ -43,12 +43,12 @@ config:
 ---
 flowchart TD
     U["User Request"] --> S["Supervisor Agent\n(Router + Policy)"]
-    S -->|"Isolated Sub-task A"| W1["Worker 1\n(Read-Only Research)"]
-    S -->|"Isolated Sub-task B"| W2["Worker 2\n(Code / Tool Exec)"]
-    W1 -->|"Typed Result +\nCitations"| S
-    W2 -->|"Typed Result + Diff"| S
-    S -->|"Checkpointed State"| DB["Durable Store\n(WAL / PG / Temporal)"]
-    S -->|"Irreversible Action"| H["HITL Approval Gate"]
+    S -->|"Sub-task A"| W1["Worker 1\n(Read-Only Research)"]
+    S -->|"Sub-task B"| W2["Worker 2\n(Code / Tool Exec)"]
+    W1 -->|"Result + Citations"| Synth["Supervisor Synthesis"]
+    W2 -->|"Result + Diff"| Synth
+    Synth -->|"Checkpointed State"| DB["Durable Store\n(WAL / PG / Temporal)"]
+    Synth -->|"Irreversible Action"| H["HITL Approval Gate"]
 ```
 
 Why does this mental model prevent most production failures? Because it forces three non-negotiable boundaries:
