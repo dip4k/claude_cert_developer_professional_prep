@@ -36,7 +36,6 @@ Treat a coding-agent fleet like a **distributed build farm**: every agent works 
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

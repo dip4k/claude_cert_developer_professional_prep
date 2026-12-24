@@ -36,7 +36,6 @@ Use a **hub-and-spoke** hierarchy whenever multiple specialists collaborate. Kee
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -59,7 +58,6 @@ When a long-running session slows down or gets expensive, pick **one** primary c
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

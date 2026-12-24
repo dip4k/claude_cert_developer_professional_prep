@@ -33,7 +33,6 @@ Cost and latency at scale are governed by three levers: **routing** (send simple
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

@@ -25,7 +25,6 @@ The safe pattern is to inspect three signals in order: the Hypertext Transfer Pr
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -111,7 +110,6 @@ The diagram below shows how a **capability-aware gateway** evaluates required fe
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

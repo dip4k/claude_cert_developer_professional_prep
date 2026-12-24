@@ -27,7 +27,6 @@ Data exfiltration happens most reliably when three conditions overlap in the sam
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -51,7 +50,6 @@ Instead of betting your entire security posture on one filter, pass every reques
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

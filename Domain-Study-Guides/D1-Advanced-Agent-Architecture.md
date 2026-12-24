@@ -37,7 +37,6 @@ Think of a production multi-agent system like an **operating system kernel manag
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

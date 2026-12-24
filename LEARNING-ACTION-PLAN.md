@@ -28,7 +28,6 @@ The `CCDV-P` directory is **100% aligned to all 8 Domains and 25 Named Skills (`
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

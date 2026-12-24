@@ -21,7 +21,6 @@ The first diagram shows the **Judge Calibration and CI Gating Lifecycle**. You n
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -44,7 +43,6 @@ The second diagram shows the **Offline-to-Online Evaluation Flywheel**. Offline 
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

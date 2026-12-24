@@ -29,7 +29,6 @@ Prompt caching compares your incoming request from left to right against previou
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -50,7 +49,6 @@ Latency is not one single number. Separating **Time-to-First-Token (`TTFT`)** fr
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

@@ -37,7 +37,6 @@ Because Domains 1 and 2 together represent **`37%`** of the exam (~22 scored ite
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -73,7 +72,6 @@ This section walks through all eight domains (`A` through `H`) in plain English 
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -154,7 +152,6 @@ if __name__ == "__main__":
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -358,7 +355,6 @@ print(evaluate_position_bias(first_slot_wins=34, total_swapped_pairs=50))
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

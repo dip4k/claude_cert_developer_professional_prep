@@ -29,7 +29,6 @@ The diagram below traces the complete lifecycle from a live Python service emitt
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -51,7 +50,6 @@ When a multi-turn agent misbehaves, jumping straight into the system prompt wast
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

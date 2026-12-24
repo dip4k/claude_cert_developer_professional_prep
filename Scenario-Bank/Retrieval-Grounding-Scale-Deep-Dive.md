@@ -29,7 +29,6 @@ The decision flowchart below gives you a reliable starting point for choosing be
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -67,7 +66,6 @@ The production pipeline below isolates each responsibility so you can measure, t
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

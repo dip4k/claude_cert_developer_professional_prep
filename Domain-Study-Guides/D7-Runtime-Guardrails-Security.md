@@ -35,7 +35,6 @@ Assume prompt injection *will* eventually succeed at the model layer—and enfor
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

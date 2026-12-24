@@ -50,7 +50,6 @@ Whereas Foundations focuses on building and integrating single-app workflows, **
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

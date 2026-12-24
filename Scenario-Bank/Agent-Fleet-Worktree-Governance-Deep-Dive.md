@@ -31,7 +31,6 @@ Every parallel coding agent gets its own directory and branch via `git worktree`
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -56,7 +55,6 @@ AI code review earns merge-blocking authority gradually by proving its accuracy 
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

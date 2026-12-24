@@ -35,7 +35,6 @@ Every agentic failure originates in one of **four fault boundaries**. Walk the d
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
