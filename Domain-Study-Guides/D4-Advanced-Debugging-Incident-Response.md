@@ -2,7 +2,7 @@
 
 - **Exam Weight:** `10%` (~6 scored items of 60 scored items)
 - **Verified Named Skills (`v1.0`):** `Complex Failure Diagnosis` · `Incident Response and Learning Loops`
-- **Canonical Core Modules:** [M06 Agents & Orchestration](../../../../06-AGENTS-AND-ORCHESTRATION/README.md) · [M07 Evaluation Engineering](../../../../07-EVALUATION-ENGINEERING/README.md) · [M09 Observability & SRE](../../../../09-OBSERVABILITY-AND-SRE/README.md)
+- **Related Guides:** [D3 Observability](./D3-Observability-Production-Monitoring.md) · [D5 Evals](./D5-Evaluation-Engineering-QA.md) · [Artifact Diagnostics](../Artifact-Diagnostics/Diagnostics.md)
 - **Runnable Diagnostic:** [cert_diagnostics.py (`classify_stop_condition`)](../cert_diagnostics.py)
 
 ---
@@ -24,7 +24,7 @@ Before studying Domain 4 at the Professional level, ensure you know:
 
 - **Distributed Tracing & Request IDs:** How to read spans across retrieval, tool calls, and Claude Application Programming Interface (`API`) turns, and why Anthropic's `request-id` header is required for support escalation ([D3 Observability](./D3-Observability-Production-Monitoring.md)).
 - **Stop-Condition & Streaming Semantics:** The difference between `stop_reason` values (`end_turn`, `tool_use`, `max_tokens`, `refusal`, `pause_turn`) and how Server-Sent Events (`SSE`) streaming delivers events after `HTTP 200 OK` headers ([D2 Reliability](./D2-Production-Integration-Reliability.md)).
-- **Evaluation & Continuous Integration / Continuous Delivery (`CI/CD`) Gates:** How golden regression suites prevent fixed bugs from returning ([M07 Evaluation Engineering](../../../../07-EVALUATION-ENGINEERING/README.md)).
+- **Evaluation & Continuous Integration / Continuous Delivery (`CI/CD`) Gates:** How golden regression suites prevent fixed bugs from returning ([D5 Evals](./D5-Evaluation-Engineering-QA.md)).
 
 ---
 

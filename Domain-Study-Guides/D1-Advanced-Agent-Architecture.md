@@ -2,7 +2,7 @@
 
 - **Exam Weight:** `17%` (~10 scored items of 60 scored items)
 - **Verified Named Skills (`v1.0`):** `Multi-Agent Orchestration` · `Durable Execution and State Management` · `Architecture Selection at Scale` · `Context and Memory Architecture`
-- **Canonical Core Modules:** [M03 Context Engineering](../../../../03-CONTEXT-ENGINEERING/README.md) · [M05 Tools & MCP](../../../../05-TOOLS-API-AND-MCP/README.md) · [M06 Agents & Orchestration](../../../../06-AGENTS-AND-ORCHESTRATION/README.md) · [M10 Cost & Scale](../../../../10-COST-LATENCY-AND-SCALE/README.md) · [M11 Advanced Agents & Durability](../../../../11-ADVANCED-AGENTS-AND-DURABILITY/README.md)
+- **Prerequisites:** [Exam-Blueprint.md](../Exam-Blueprint.md) · [Coverage-Matrix.md](../Coverage-Matrix.md) · [D2 Reliability](./D2-Production-Integration-Reliability.md) · [D6 Cost & Caching](./D6-Cost-Latency-Optimization.md)
 
 ---
 
@@ -24,9 +24,9 @@ Domain 1 tests whether you can design **isolated, resumable, cache-safe multi-ag
 Before tackling Domain 1 at the Professional level, make sure you are comfortable with:
 
 - **Single-Agent Tool Loops:** How Claude's Messages Application Programming Interface (`API`) alternates between `tool_use` and `tool_result` blocks until `stop_reason == "end_turn"`.
-- **Prompt Caching Basics:** Why the Anthropic prompt cache hashes prefixes strictly in `Tools -> System -> Messages` order, and how cache breakpoints work ([M03 Context Engineering](../../../../03-CONTEXT-ENGINEERING/README.md)).
+- **Prompt Caching Basics:** Why the Anthropic prompt cache hashes prefixes strictly in `Tools -> System -> Messages` order, and how cache breakpoints work ([D6 Cost & Caching](./D6-Cost-Latency-Optimization.md)).
 - **Asynchronous Python (`asyncio`):** Basic familiarity with `async def`, `await`, and `asyncio.gather` for concurrent I/O and subagent dispatch.
-- **Software Development Kit (`SDK`) Fundamentals:** Comfort reading Python `anthropic>=2.14.0` and `claude-agent-sdk` (`ClaudeSDKClient`, `ClaudeAgentOptions`) patterns ([M06 Agents & Orchestration](../../../../06-AGENTS-AND-ORCHESTRATION/README.md)).
+- **Software Development Kit (`SDK`) Fundamentals:** Comfort reading Python `anthropic>=2.14.0` and `claude-agent-sdk` (`ClaudeSDKClient`, `ClaudeAgentOptions`) patterns.
 
 ---
 

@@ -2,7 +2,7 @@
 
 - **Exam Weight:** `10%` (~6 scored items of 60)
 - **Verified Named Skills (`v1.0`):** `Parallel Agent Orchestration for Engineering Work` · `Verification and AI Code Review Operations` · `Unattended and Event-Driven Agent Operations` · `Organization-Wide Coding Agent Configuration`
-- **Canonical Core Modules:** [M06 Agents & Orchestration](../../../../06-AGENTS-AND-ORCHESTRATION/README.md) · [M07 Evaluation Engineering](../../../../07-EVALUATION-ENGINEERING/README.md) · [M08 Security & Governance](../../../../08-AI-SECURITY-AND-GOVERNANCE/README.md) · [M11 Advanced Agents & Durability](../../../../11-ADVANCED-AGENTS-AND-DURABILITY/README.md) · [M12 Coding Agents & AI SDLC](../../../../12-CODING-AGENTS-AND-AI-SDLC/README.md)
+- **Related Guides:** [Fleet Governance Deep-Dive](../Scenario-Bank/Agent-Fleet-Worktree-Governance-Deep-Dive.md) · [D1 Agent Architecture](./D1-Advanced-Agent-Architecture.md) · [D5 Evals](./D5-Evaluation-Engineering-QA.md) · [D7 Security](./D7-Runtime-Guardrails-Security.md)
 - **Runnable Diagnostic:** [cert_diagnostics.py (`evaluate_worktree_merge_gate`)](../cert_diagnostics.py)
 
 ---

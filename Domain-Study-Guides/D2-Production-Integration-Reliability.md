@@ -2,7 +2,7 @@
 
 - **Exam Weight:** `20%` (~12 scored items of 60 scored items — **highest-weighted domain**)
 - **Verified Named Skills (`v1.0`):** `Reliability Engineering for Claude Services` · `Scale and Throughput Management` · `Production MCP and Change Management` · `Retrieval and Knowledge Grounding at Scale`
-- **Canonical Core Modules:** [M01 Foundations](../../../../01-LLM-FOUNDATIONS/README.md) · [M02 Prompt Engineering](../../../../02-PROMPT-ENGINEERING/README.md) · [M04 RAG & Knowledge](../../../../04-RAG-AND-KNOWLEDGE-SYSTEMS/README.md) · [M05 Tools & MCP](../../../../05-TOOLS-API-AND-MCP/README.md) · [M09 Observability & SRE](../../../../09-OBSERVABILITY-AND-SRE/README.md) · [M10 Cost & Scale](../../../../10-COST-LATENCY-AND-SCALE/README.md)
+- **Related Guides:** [D1 Agent Architecture](./D1-Advanced-Agent-Architecture.md) · [D3 Observability](./D3-Observability-Production-Monitoring.md) · [Reliability & MCP Deep-Dive](../Scenario-Bank/Reliability-Cloud-Parity-MCP-Deep-Dive.md) · [Retrieval Deep-Dive](../Scenario-Bank/Retrieval-Grounding-Scale-Deep-Dive.md)
 - **Runnable Diagnostic:** [cert_diagnostics.py (`classify_stop_condition`)](../cert_diagnostics.py)
 
 ---
@@ -24,9 +24,9 @@ Domain 2 carries the largest exam weight (`20%`) because integration failures ar
 
 Before studying Domain 2 at the Professional level, ensure you know:
 
-- **HTTP Status & Retry Fundamentals:** Why `HTTP 429` (rate limit) and `5xx` (server overload) are treated differently from `400 Bad Request`, and how exponential backoff with jitter prevents thundering herds ([M09 Observability & SRE](../../../../09-OBSERVABILITY-AND-SRE/README.md)).
-- **Basic Model Context Protocol (`MCP`) Concepts:** How an MCP host/client discovers and invokes tools exposed by an MCP server ([M05 Tools & MCP](../../../../05-TOOLS-API-AND-MCP/README.md)).
-- **Core Retrieval-Augmented Generation (`RAG`) Pipeline:** Document chunking, vector embeddings, and top-`K` similarity search ([M04 RAG & Knowledge](../../../../04-RAG-AND-KNOWLEDGE-SYSTEMS/README.md)).
+- **HTTP Status & Retry Fundamentals:** Why `HTTP 429` (rate limit) and `5xx` (server overload) are treated differently from `400 Bad Request`, and how exponential backoff with jitter prevents thundering herds.
+- **Basic Model Context Protocol (`MCP`) Concepts:** How an MCP host/client discovers and invokes tools exposed by an MCP server.
+- **Core Retrieval-Augmented Generation (`RAG`) Pipeline:** Document chunking, vector embeddings, and top-`K` similarity search.
 
 ---
 

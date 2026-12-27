@@ -2,7 +2,7 @@
 
 - **Exam Weight:** `12%` (~7 scored items of 60)
 - **Verified Named Skills (`v1.0`):** `Evaluation System Design` · `LLM-as-Judge Engineering` · `Online Quality Measurement`
-- **Canonical Core Modules:** [M07 Evaluation Engineering](../../../../07-EVALUATION-ENGINEERING/README.md) · [M09 Observability & SRE](../../../../09-OBSERVABILITY-AND-SRE/README.md)
+- **Related Guides:** [Eval & Judge Deep-Dive](../Scenario-Bank/Eval-Judge-Calibration-Deep-Dive.md) · [D3 Observability](./D3-Observability-Production-Monitoring.md) · [D4 Debugging](./D4-Advanced-Debugging-Incident-Response.md)
 - **Runnable Diagnostic:** [cert_diagnostics.py (`audit_judge_calibration`, `compute_cohens_kappa`)](../cert_diagnostics.py)
 
 ---

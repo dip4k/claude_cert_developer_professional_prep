@@ -2,7 +2,7 @@
 
 - **Exam Weight:** `8%` (~5 scored items of 60)
 - **Verified Named Skills (`v1.0`):** `Cost Architecture at Scale` · `Latency Engineering` *(strictly 2 skills in `v1.0`)*
-- **Canonical Core Modules:** [M01 Foundations](../../../../01-LLM-FOUNDATIONS/README.md) · [M03 Context Engineering](../../../../03-CONTEXT-ENGINEERING/README.md) · [M10 Cost, Latency & Scale](../../../../10-COST-LATENCY-AND-SCALE/README.md)
+- **Related Guides:** [Cost & Caching Deep-Dive](../Scenario-Bank/Cost-Latency-Caching-Deep-Dive.md) · [D1 Agent Architecture](./D1-Advanced-Agent-Architecture.md) · [D2 Reliability](./D2-Production-Integration-Reliability.md)
 
 ---
 

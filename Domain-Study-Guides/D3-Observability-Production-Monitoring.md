@@ -2,7 +2,7 @@
 
 - **Exam Weight:** `12%` (~7 scored items of 60 scored items)
 - **Verified Named Skills (`v1.0`):** `Telemetry and Instrumentation` · `Production Monitoring and Alerting` · `Trace Analysis at Scale`
-- **Canonical Core Modules:** [M07 Evaluation Engineering](../../../../07-EVALUATION-ENGINEERING/README.md) · [M08 Security & Governance](../../../../08-AI-SECURITY-AND-GOVERNANCE/README.md) · [M09 Observability & SRE](../../../../09-OBSERVABILITY-AND-SRE/README.md)
+- **Related Guides:** [Observability & ZDR Deep-Dive](../Scenario-Bank/Observability-ZDR-SLO-Deep-Dive.md) · [D4 Debugging](./D4-Advanced-Debugging-Incident-Response.md) · [D5 Evals](./D5-Evaluation-Engineering-QA.md)
 - **Runnable Diagnostic:** [cert_diagnostics.py (`detect_duplicate_otel_spans`)](../cert_diagnostics.py)
 
 ---
@@ -23,9 +23,9 @@ Traditional Application Performance Monitoring (`APM`) tracks HTTP status codes 
 
 Before studying Domain 3 at the Professional level, ensure you know:
 
-- **Distributed Tracing Basics:** How `trace_id`, `span_id`, and parent-child spans link an API gateway, retrieval call, tool invocation, and LLM completion ([M09 Observability & SRE](../../../../09-OBSERVABILITY-AND-SRE/README.md)).
+- **Distributed Tracing Basics:** How `trace_id`, `span_id`, and parent-child spans link an API gateway, retrieval call, tool invocation, and LLM completion.
 - **Error Budgets & SLOs:** The relationship between an SLO target (e.g., `99.9%` success over 30 days) and its remaining error budget (`0.1%` allowed failures).
-- **Anthropic Privacy Controls:** Basic awareness of Zero Data Retention (`ZDR`) and why sensitive customer payloads cannot be logged to third-party telemetry backends ([M08 Security & Governance](../../../../08-AI-SECURITY-AND-GOVERNANCE/README.md)).
+- **Anthropic Privacy Controls:** Basic awareness of Zero Data Retention (`ZDR`) and why sensitive customer payloads cannot be logged to third-party telemetry backends ([D7 Security](./D7-Runtime-Guardrails-Security.md)).
 
 ---
 

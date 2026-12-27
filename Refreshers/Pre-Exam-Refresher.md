@@ -1,6 +1,6 @@
 # 🚀 `CCDV-P` Pre-Exam Refresher (15–30 Minute Rapid Review)
 
-> 🎯 **Before You Sit the Exam:** Read this 15–30 minute rapid drill alongside [Exam-Distractors-and-Lookalikes.md](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) right before your Pearson VUE / OnVUE session. For full code, config, telemetry, and governance patterns, see [CCDV-P-Complete-Exam-Refresher.md](./CCDV-P-Complete-Exam-Refresher.md).
+> 🎯 **Before You Sit the Exam:** Read this 15–30 minute rapid drill alongside [Exam-Distractors-and-Lookalikes.md](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) right before your Pearson VUE / OnVUE session. For full code, config, telemetry, and governance patterns, see [CCDV-P-One-Doc-Master-Notes.md](./CCDV-P-One-Doc-Master-Notes.md).
 
 ---
 

@@ -2,7 +2,7 @@
 
 - **Exam Weight:** `11%` (~7 scored items of 60)
 - **Verified Named Skills (`v1.0`):** `Runtime Guardrail Systems` · `Threat Defense and Adversarial Testing for Agentic Systems` · `Identity, Secrets, and Audit at Scale`
-- **Canonical Core Modules:** [M05 Tools & MCP](../../../../05-TOOLS-API-AND-MCP/README.md) · [M08 AI Security & Governance](../../../../08-AI-SECURITY-AND-GOVERNANCE/README.md)
+- **Related Guides:** [Guardrails & Identity Deep-Dive](../Scenario-Bank/Guardrails-Exfiltration-Identity-Deep-Dive.md) · [D2 Reliability](./D2-Production-Integration-Reliability.md) · [D3 Observability](./D3-Observability-Production-Monitoring.md)
 - **Runnable Diagnostic:** [cert_diagnostics.py (`evaluate_exfiltration_guardrail`)](../cert_diagnostics.py)
 
 ---
