@@ -39,18 +39,10 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-  subgraph C["Coordinator & State"]
-    direction TB
-    S["Supervisor\n(Owns Plan & Cap)"] --> CK["Durable Checkpoint\nmodel_id + pinned_facts"]
-  end
-  subgraph W["Isolated Workers"]
-    direction TB
-    W1["Worker A (empty [])"] --> J1["Typed JSON Result"]
-    W2["Worker B (empty [])"] --> J2["Typed JSON Result"]
-  end
-  CK --> W1
-  CK --> W2
+flowchart TD
+  S["1. Coordinator Supervisor\n(Owns Plan & Cap)"] --> CK["2. Durable Checkpoint\nmodel_id + pinned_facts"]
+  CK -->|"Isolated empty []"| W1["Worker A -> Typed JSON"]
+  CK -->|"Isolated empty []"| W2["Worker B -> Typed JSON"]
 ```
 
 - **Workflow vs. Bounded Agent (`D1.3`):** Compile predictable `90%+` paths into deterministic Python workflows; reserve bounded agents (`max_turns`) for genuine exceptions.
@@ -69,15 +61,10 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-  subgraph R["Retryable (Jitter Backoff)"]
-    direction TB
-    R1["429 rate_limit_error\n529 overloaded_error"] --> R2["Missing message_stop\n(SSE mid-stream error)"]
-  end
-  subgraph B["Branch / Circuit-Break"]
-    direction TB
-    B1["429 spend cap / 400 / 404"] --> B2["max_tokens / refusal\n(pause_turn -> replay verbatim)"]
-  end
+flowchart TD
+  ERR{"API / SSE Error?"} -->|"Transient Limit"| RET["Retry With Jitter Backoff\n429 rate_limit_error\n529 overloaded_error / SSE error"]
+  ERR -->|"Hard Cap / Client Error"| STOP["Break & Circuit-Break\n429 spend cap / 400 / 404"]
+  ERR -->|"pause_turn / refusal"| BR["Handle stop_reason\npause_turn -> replay verbatim\nmax_tokens / refusal -> fallback"]
 ```
 
 - **Stop Conditions & SSE (`D2.1`):** Wait for terminal **`message_stop`** (`HTTP 200` on SSE only confirms stream start). Retry only transient errors (`429 rate_limit_error`, `529 overloaded_error`) with full jitter. Never retry `429 enforced_spend_limit_reached` (trip breaker + alert billing), `400`, `404` (retired model), `max_tokens` (raise limit or chunk), or `refusal` (safety fallback). Replay `pause_turn` assistant content **unchanged** with no new user text.
@@ -114,16 +101,10 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-  subgraph T["Exfiltration Triad (Must Break >= 1 Leg)"]
-    direction TB
-    P["Private Data + Untrusted Input"] --> E["Outbound Comms"]
-  end
-  T --> G["PreToolUse Hook /\nAllowlist / HITL"]
-  subgraph F["Fleet Isolation & Governance"]
-    direction TB
-    WK["git --worktree +\nShadow Reviewer"] --> MS["managed-settings.json\n(deny > ask > allow)"]
-  end
+flowchart TD
+  TR["Exfiltration Triad:\nPrivate Data + Untrusted Input\n+ Outbound Tool"] --> G["Break >= 1 Leg in Code\nPreToolUse / Allowlist / HITL"]
+  G --> WK["Fleet Execution\ngit --worktree +\nShadow AI Reviewer"]
+  WK --> MS["Enforced Policy\nmanaged-settings.json\n(deny > ask > allow)"]
 ```
 
 - **Runtime Guardrails (`D7.1`–`D7.3`):** Break the exfiltration triad deterministically outside the model (`PreToolUse` hooks, recipient allowlists, tenant scoping, `HITL` gates). Treat MCP `ToolAnnotations` as untrusted hints only. Replace static API keys with **workload identity federation** and short-lived scoped tokens mapped to `OWASP LLM/Agentic/MCP` and `NIST AI RMF`.
