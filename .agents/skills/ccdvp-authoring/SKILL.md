@@ -29,7 +29,7 @@ Follow [AGENTS.md](../../../AGENTS.md) as the shared operating contract.
 Run read-only reviews for technical accuracy, pedagogy, and blueprint/link integrity.
 
 ## 5. Sync & Validate
-1. Update `README.md`, `Coverage-Matrix.md`, `SESSION-HANDOFF.md`, and `WORKLOG.md` if counts or structure changed.
+1. Update `README.md`, `docs/WIKI-HOME.md` (keep it free of local CLI commands, raw GitHub links, and repo maps), `Coverage-Matrix.md`, `SESSION-HANDOFF.md`, and `WORKLOG.md` if counts or structure changed, then rebuild `docs/wiki-data.js` (`python scripts/build_wiki_data.py`).
 2. Run:
    ```powershell
    python -m unittest discover -s tests -t . -v
