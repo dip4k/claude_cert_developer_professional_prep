@@ -147,6 +147,26 @@
     });
 
     const renderHref = (href, labelHtml) => {
+      const selfPagesPrefix = "https://dip4k.github.io/claude_cert_developer_professional_prep/";
+      if (href === selfPagesPrefix || href === selfPagesPrefix.slice(0, -1)) {
+        return `<a href="#wiki/README.md" data-wiki-path="README.md">${labelHtml}</a>`;
+      }
+      if (href.startsWith(selfPagesPrefix + "#")) {
+        const frag = href.slice(selfPagesPrefix.length);
+        if (frag === "#simulator") {
+          return `<a href="#simulator">${labelHtml}</a>`;
+        }
+        if (frag.startsWith("#wiki/")) {
+          const rest = frag.slice("#wiki/".length);
+          const hashPos = rest.indexOf("#");
+          const rawPath = hashPos >= 0 ? rest.slice(0, hashPos) : rest;
+          const anchor = hashPos >= 0 ? decodeURIComponent(rest.slice(hashPos + 1)) : "";
+          const decodedPath = decodeURIComponent(rawPath);
+          const hashSuffix = anchor ? `#${encodeURIComponent(anchor)}` : "";
+          const anchorAttr = anchor ? ` data-wiki-anchor="${escapeHtml(anchor)}"` : "";
+          return `<a href="#wiki/${encodeURIComponent(decodedPath)}${hashSuffix}" data-wiki-path="${escapeHtml(decodedPath)}"${anchorAttr}>${labelHtml}</a>`;
+        }
+      }
       if (href.startsWith("http://") || href.startsWith("https://")) {
         return `<a href="${href}" target="_blank" rel="noopener">${labelHtml}</a>`;
       }
@@ -810,7 +830,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     }
 
     const page = WIKI.pages[path];
-    els.wikiBreadcrumb.textContent = `${page.sectionTitle}  /  ${page.path}`;
+    const rawWords = page.kind === "notebook"
+      ? (page.cells || []).map((c) => c.source || "").join(" ").trim().split(/\s+/).filter(Boolean).length
+      : String(page.content || "").trim().split(/\s+/).filter(Boolean).length;
+    const estMins = Math.max(1, Math.round(rawWords / 220));
+    els.wikiBreadcrumb.textContent = `${page.sectionTitle}  /  ${page.path}  ·  ~${estMins} min read`;
 
     const domMatch = path.match(/(D[1-8])-/);
     if (domMatch) {
@@ -932,7 +956,10 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       els.wikiBody.innerHTML = renderMarkdown(page.content, path, toc);
     }
 
-    els.wikiTocList.innerHTML = toc
+    const displayToc = toc.length > 18 && toc.some((t) => t.level === 2)
+      ? toc.filter((t) => t.level === 2)
+      : toc;
+    els.wikiTocList.innerHTML = displayToc
       .map(
         (t) =>
           `<li class="toc-h${t.level}"><a href="#${escapeHtml(t.id)}" data-toc-id="${escapeHtml(t.id)}" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</a></li>`
@@ -2124,6 +2151,17 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     });
 
     window.addEventListener("hashchange", handleHashRoute);
+
+    const topBtn = document.createElement("button");
+    topBtn.type = "button";
+    topBtn.className = "scroll-top-btn hidden";
+    topBtn.setAttribute("aria-label", "Scroll back to top");
+    topBtn.textContent = "↑ Top";
+    topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    document.body.appendChild(topBtn);
+    window.addEventListener("scroll", () => {
+      topBtn.classList.toggle("hidden", window.scrollY < 360);
+    }, { passive: true });
   }
 
   initTheme();
